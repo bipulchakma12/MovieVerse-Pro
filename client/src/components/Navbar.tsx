@@ -216,6 +216,25 @@ export const Navbar: React.FC = () => {
                 <span className="relative z-10 group-hover:text-amber-300 transition-colors duration-300">Top IMDB</span>
               </Link>
 
+              {/* Browse Collections */}
+              <Link
+                href="/collections"
+                className={`hidden xl:flex group relative overflow-hidden px-4 py-1.5 rounded-full transition-all duration-500 items-center gap-2 text-xs xl:text-sm select-none ${
+                  pathname?.startsWith('/collections')
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-black shadow-lg shadow-emerald-500/40 font-bold scale-105'
+                    : 'text-slate-300 border border-transparent hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/20 hover:scale-105 active:scale-95'
+                }`}
+              >
+                {!pathname?.startsWith('/collections') && (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/25 via-teal-500/10 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-out pointer-events-none" />
+                  </>
+                )}
+                <Sparkles className="relative z-10 w-4 h-4 text-emerald-400 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300 flex-shrink-0" />
+                <span className="relative z-10 group-hover:text-emerald-300 transition-colors">Browse</span>
+              </Link>
+
             </nav>
           </div>
 
@@ -526,6 +545,15 @@ export const Navbar: React.FC = () => {
               <span className="absolute inset-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
               <Star className="relative z-10 w-4 h-4 text-amber-400 fill-amber-400 group-hover:text-black group-hover:fill-black" />
               <span className="relative z-10 group-hover:text-black font-semibold transition-colors">Top IMDB</span>
+            </Link>
+            <Link
+              href="/collections"
+              onClick={() => setMobileMenuOpen(false)}
+              className="group relative overflow-hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-emerald-500/30 transition-all duration-300"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
+              <Sparkles className="relative z-10 w-4 h-4 text-emerald-500 group-hover:text-white" />
+              <span className="relative z-10 group-hover:text-white transition-colors">Browse Collections</span>
             </Link>
             <Link
               href="/favorites"

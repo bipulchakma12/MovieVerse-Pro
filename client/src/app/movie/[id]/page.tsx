@@ -21,19 +21,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     const title = `Watch ${movie.title}${movie.releaseYear ? ` (${movie.releaseYear})` : ''} Online in HD — MovieVerse Pro`;
     const description = movie.storyline || movie.overview || `Watch ${movie.title} online in HD quality on MovieVerse Pro.`;
     const poster = movie.bannerUrl || movie.posterUrl;
+    const canonicalSlug = movie.slug || String(id);
+    const canonicalUrl = `https://www.movieversepro.xyz/movie/${canonicalSlug}`;
 
     return {
       title,
       description,
       keywords: [movie.title, `watch ${movie.title} online`, `${movie.title} HD`, `${movie.title} full movie`, 'free movies online', 'watch movies HD', 'MovieVerse Pro'],
       alternates: {
-        canonical: `https://www.movieversepro.xyz/movie/${id}`,
+        canonical: canonicalUrl,
       },
+      robots: { index: true, follow: true },
       openGraph: {
         title,
         description,
         type: 'video.movie',
-        url: `https://www.movieversepro.xyz/movie/${id}`,
+        url: canonicalUrl,
         images: poster ? [{ url: poster, width: 1280, height: 720, alt: movie.title }] : undefined,
       },
       twitter: {

@@ -9,6 +9,7 @@ import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWa
 import { getLocalReviews, saveLocalReview, ReviewItem } from '@/utils/reviews';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
+import { genreCollectionHref, MOVIE_DETAIL_LINKS } from '@/data/collectionLinks';
 
 export default function MovieDetailsPage({ movie, params }: { movie: any; params: { id: string } }) {
   const [userRating, setUserRating] = useState(0);
@@ -93,7 +94,8 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
     setTimeout(() => setReviewSuccess(false), 3500);
   };
 
-  const movieUrl = `https://www.movieversepro.xyz/movie/${params.id}`;
+  const canonicalSlug = movie.slug || params.id;
+  const movieUrl = `https://www.movieversepro.xyz/movie/${canonicalSlug}`;
   const movieImage = movie.bannerUrl || movie.posterUrl || '';
   const movieYear = movie.releaseYear || 2024;
   const movieRuntime = Number(movie.runtimeMinutes) || 0;
@@ -121,10 +123,21 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
     ? movie.genres.map((g: any) => (typeof g === 'string' ? g : g.name))
     : ['Action', 'Sci-Fi'];
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.movieversepro.xyz/' },
+      { '@type': 'ListItem', position: 2, name: 'Movies', item: 'https://www.movieversepro.xyz/trending' },
+      { '@type': 'ListItem', position: 3, name: movie.title, item: movieUrl },
+    ],
+  };
+
   return (
     <div className="pb-20 space-y-12 animate-fade-in">
       {/* SEO: structured data for this movie page (canonical is set in generateMetadata) */}
       <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
 
 
       {/* CineB-Style Cinematic Movie Hero Details Header */}
@@ -247,17 +260,61 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
               {/* Genres & Details Meta */}
               <div className="pt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs text-slate-400 font-semibold mr-1">Genres:</span>
-                {genreNames.filter(Boolean).map((g: string) => (
-                  <span
-                    key={g}
-                    className="px-3 py-1 rounded-xl text-xs font-semibold bg-white/10 border border-white/10 text-slate-200"
-                  >
-                    {g}
-                  </span>
-                ))}
+                {genreNames.filter(Boolean).map((g: string) => {
+                  const href = genreCollectionHref(g);
+                  return href ? (
+                    <Link
+                      key={g}
+                      href={href}
+                      className="px-3 py-1 rounded-xl text-xs font-semibold bg-white/10 border border-white/10 text-slate-200 hover:text-white hover:border-brand-500/50 hover:bg-brand-500/20 transition-all"
+                    >
+                      {g}
+                    </Link>
+                  ) : (
+                    <span
+                      key={g}
+                      className="px-3 py-1 rounded-xl text-xs font-semibold bg-white/10 border border-white/10 text-slate-200"
+                    >
+                      {g}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      {/* Contextual internal links to SEO collections */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-2xl bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-5 sm:p-6">
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Explore more movies
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {MOVIE_DETAIL_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 hover:text-brand-600 dark:hover:text-white hover:border-brand-500/40 transition-all"
+              >
+                {item.label}
+              </Link>
+            ))}
+            {genreNames.filter(Boolean).slice(0, 4).map((g: string) => {
+              const href = genreCollectionHref(g);
+              if (!href) return null;
+              return (
+                <Link
+                  key={`genre-${g}`}
+                  href={href}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-brand-600 dark:text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:bg-brand-600 hover:text-white transition-all"
+                >
+                  {g} Movies
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, Film, Tv, Play, Star, Loader2, Sparkles, Flame, X } from 'lucide-react';
 import Link from 'next/link';
+import { POPULAR_SEARCHES } from '@/data/collections';
 
 interface SearchResultItem {
   _id: string;
@@ -39,103 +40,71 @@ function SearchContent() {
   }, [searchParams]);
 
   const performSearch = async (searchTerm: string) => {
+    setLoading(true);
+
+    const collected: SearchResultItem[] = [];
+    const seen = new Set<string>();
+
+    const add = (item: SearchResultItem) => {
+      const key = `${item.type}-${item._id}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      collected.push(item);
+    };
+
+    // 1. TMDB multi-search — works for any movie or TV title, including
+    //    upcoming films that are not in the local catalog yet.
     try {
-      setLoading(true);
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-      
-      // 1. Try Backend API
-      const res = await fetch(`${apiUrl}/movies?search=${encodeURIComponent(searchTerm)}&limit=30`).catch(() => null);
-      if (res && res.ok) {
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-          const formatted = data.data.map((m: any) => ({
-            _id: m._id,
-            tmdbId: m.tmdbId,
-            title: m.title || m.name,
-            slug: m.slug || m._id,
-            posterUrl: m.posterUrl,
-            releaseYear: m.releaseYear || 2024,
-            ratingAverage: m.ratingAverage || 8.0,
-            type: (m.type || 'movie') as 'movie' | 'tv',
-            genres: m.genres,
-            overview: m.storyline || m.overview,
-          }));
-          setResults(formatted);
-          setLoading(false);
-          return;
-        }
-      }
-
-      // 2. Direct TMDB Multi-Search
-      const { fetchTMDBPopularMovies, fetchTMDBPopularTvShows } = await import('@/utils/tmdbClient');
-      const [movies, tvShows] = await Promise.all([
-        fetchTMDBPopularMovies(1),
-        fetchTMDBPopularTvShows(1),
-      ]);
-
-      const lowerQ = searchTerm.toLowerCase();
-      const matchedMovies: SearchResultItem[] = movies
-        .filter((m: any) => m.title?.toLowerCase().includes(lowerQ))
-        .map((m: any) => ({
-          _id: m._id,
-          tmdbId: m.tmdbId,
-          title: m.title,
-          slug: m.slug || m._id,
-          posterUrl: m.posterUrl,
-          releaseYear: m.releaseYear || 2024,
-          ratingAverage: m.ratingAverage || 8.0,
-          type: 'movie' as const,
-          genres: m.genres,
-          overview: m.storyline || m.overview,
-        }));
-
-      const matchedTv: SearchResultItem[] = tvShows
-        .filter((t: any) => t.name?.toLowerCase().includes(lowerQ))
-        .map((t: any) => ({
-          _id: t._id,
-          tmdbId: t.tmdbId,
-          title: t.name,
-          slug: t.slug || t._id,
-          posterUrl: t.posterUrl,
-          releaseYear: t.firstAirYear || 2024,
-          ratingAverage: t.ratingAverage || 8.2,
-          type: 'tv' as const,
-          genres: t.genres,
-          overview: t.storyline || t.overview,
-        }));
-
-      const blended = [...matchedMovies, ...matchedTv];
-      if (blended.length > 0) {
-        setResults(blended);
-      } else {
-        setResults([
-          ...movies.slice(0, 10).map((m: any) => ({
-            _id: m._id,
-            tmdbId: m.tmdbId,
-            title: m.title,
-            slug: m.slug,
-            posterUrl: m.posterUrl,
-            releaseYear: m.releaseYear,
-            ratingAverage: m.ratingAverage,
-            type: 'movie' as const,
-          })),
-          ...tvShows.slice(0, 10).map((t: any) => ({
-            _id: t._id,
-            tmdbId: t.tmdbId,
-            title: t.name,
-            slug: t.slug,
-            posterUrl: t.posterUrl,
-            releaseYear: t.firstAirYear,
-            ratingAverage: t.ratingAverage,
-            type: 'tv' as const,
-          })),
-        ]);
+      const { searchTMDBMulti } = await import('@/utils/tmdbClient');
+      const multi = await searchTMDBMulti(searchTerm, 30);
+      for (const item of multi) {
+        add({
+          _id: item.id,
+          tmdbId: item.id,
+          title: item.title,
+          slug: item.slug,
+          posterUrl: item.posterUrl,
+          releaseYear: Number(item.year) || undefined,
+          ratingAverage: item.rating,
+          type: item.type,
+        });
       }
     } catch (e) {
-      console.error('Search error:', e);
-    } finally {
-      setLoading(false);
+      console.error('TMDB search error:', e);
     }
+
+    // 2. Backend catalog results as a supplement (covers titles stored in MongoDB).
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+      const res = await fetch(
+        `${apiUrl}/movies?search=${encodeURIComponent(searchTerm)}&limit=30`
+      ).catch(() => null);
+
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          for (const m of data.data) {
+            add({
+              _id: m._id || m.tmdbId,
+              tmdbId: m.tmdbId,
+              title: m.title || m.name,
+              slug: m.slug || m._id,
+              posterUrl: m.posterUrl,
+              releaseYear: m.releaseYear || 2024,
+              ratingAverage: m.ratingAverage || 8.0,
+              type: (m.type || 'movie') as 'movie' | 'tv',
+              genres: m.genres,
+              overview: m.storyline || m.overview,
+            });
+          }
+        }
+      }
+    } catch {
+      // Backend is optional; TMDB results above are enough.
+    }
+
+    setResults(collected);
+    setLoading(false);
   };
 
   const fetchTrendingSuggestions = async () => {
@@ -274,6 +243,22 @@ function SearchContent() {
         </div>
       </div>
 
+      {/* Popular searches — shown on the empty state for fast discovery */}
+      {!query.trim() && (
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Popular:</span>
+          {POPULAR_SEARCHES.slice(0, 18).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+
       {/* Results Header */}
       <div className="border-b border-slate-200 dark:border-dark-border pb-3 flex items-center justify-between">
         <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -321,6 +306,12 @@ function SearchContent() {
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Try searching with a different title or keyword like "Avengers", "Batman", "Game of Thrones", or "Anime".
           </p>
+          <Link
+            href="/collections"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all"
+          >
+            Browse all collections
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">

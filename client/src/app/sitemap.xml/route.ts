@@ -1,4 +1,5 @@
 import { buildUrlSet, SITE_URL, xmlResponse, type ChangeFrequency, type SitemapUrl } from '@/utils/sitemap';
+import { COLLECTIONS } from '@/data/collections';
 
 /**
  * Prerender this sitemap instead of building it per request.
@@ -22,6 +23,13 @@ const MAIN_PAGES: Array<{ path: string; label: string; changefreq: ChangeFrequen
   { path: '/tv', label: 'TV Shows', changefreq: 'daily', priority: 0.9 },
   { path: '/top-imdb', label: 'Top IMDB', changefreq: 'daily', priority: 0.9 },
   { path: '/search', label: 'Search', changefreq: 'weekly', priority: 0.7 },
+  { path: '/collections', label: 'Browse Collections', changefreq: 'weekly', priority: 0.8 },
+  ...COLLECTIONS.map((collection) => ({
+    path: `/collections/${collection.slug}`,
+    label: collection.heading,
+    changefreq: 'weekly' as ChangeFrequency,
+    priority: 0.7,
+  })),
 ];
 
 export function GET() {

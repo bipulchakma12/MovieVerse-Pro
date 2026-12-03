@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Flame, Star, Sparkles, MonitorPlay, Tv, Film, Bookmark, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import Link from 'next/link';
 import EzoicAdSlot from '@/components/EzoicAdSlot';
+import { POPULAR_SEARCHES } from '@/data/collections';
 
 interface MediaItem {
   _id: string;
@@ -292,6 +293,10 @@ export default function Home() {
 
   return (
     <div className="space-y-8 sm:space-y-12 pb-20 animate-fade-in">
+      {/* Static, crawlable H1 for search engines (the visible hero title is a movie name). */}
+      <h1 className="sr-only">
+        MovieVerse Pro — Watch New Movies, Free Movies and TV Shows Online in HD
+      </h1>
       
       {/* CineB-Style Cinematic Hero Slider with Touch-Swipe Support */}
       {currentHero && (
@@ -326,9 +331,9 @@ export default function Home() {
           <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-center pt-20 sm:pt-24 pb-12 sm:pb-16 space-y-3 sm:space-y-6">
             
             {/* Big Bold Movie Title */}
-            <h1 className="text-2xl sm:text-4xl lg:text-6xl font-black text-white leading-tight max-w-3xl drop-shadow-lg tracking-tight line-clamp-2">
+            <h2 className="text-2xl sm:text-4xl lg:text-6xl font-black text-white leading-tight max-w-3xl drop-shadow-lg tracking-tight line-clamp-2">
               {currentHero.title}
-            </h1>
+            </h2>
 
             {/* Meta Tags Row: HD Badge | Duration | IMDB Rating */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[11px] sm:text-sm">
@@ -590,6 +595,44 @@ export default function Home() {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      {/* Popular searches + crawlable intro copy for search engines */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg sm:text-2xl font-bold text-white">
+            Watch Movies Online Free — New Releases, Genres & TV Shows
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            MovieVerse Pro is a free movie and TV streaming catalog covering new 2024 and 2025 releases,
+            classic films, and every major genre. Browse new movies, movies out now, horror and scary movies,
+            comedy, romance, action, animation and zombie films, or dive into Tollywood, Bollywood, Tamil and
+            Telugu cinema. Every title opens a detail page with a trailer, cast, rating and an HD player.
+          </p>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Looking for a specific title or series? Search for The Odyssey, Heart of the Beast,
+            Spider-Man: Brand New Day, Avengers: Doomsday, Resident Evil, Home Alone, The Hunger Games:
+            The Ballad of Songbirds &amp; Snakes, Mutiny, Obsession, Game of Thrones or Squid Game — or browse
+            the collections below to see what is streaming right now.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {POPULAR_SEARCHES.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/collections"
+              className="px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
+            >
+              All collections →
+            </Link>
+          </div>
         </div>
       </section>
 
