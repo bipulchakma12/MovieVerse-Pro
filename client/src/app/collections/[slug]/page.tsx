@@ -5,8 +5,10 @@ import { ChevronRight, Clock, Film, Play, Sparkles, Star, Tv } from 'lucide-reac
 import JsonLd from '@/components/JsonLd';
 import {
   COLLECTIONS,
+  SEARCH_TERMS,
   getCollectionBySlug,
   getRelatedCollections,
+  getSearchTermsForSlug,
   type SeoCollection,
 } from '@/data/collections';
 import { fetchCollectionItems } from '@/utils/collectionData';
@@ -29,12 +31,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   const canonical = `/collections/${collection.slug}`;
   const image = `${SITE_URL}/icon-512.png`;
+  // Merge the literal search phrases with the curated keyword list so the
+  // page is explicitly associated with the queries people actually type.
+  const keywords = Array.from(new Set([...collection.keywords, ...getSearchTermsForSlug(collection.slug)]));
+  // The Squid Game 2 page is written in Italian, so signal it to Italian
+  // searchers with an hreflang alternate as well as the canonical.
+  const languages =
+    collection.slug === 'squid-game-2-streaming-italiano'
+      ? { languages: { 'it-IT': canonical, 'x-default': canonical } }
+      : {};
 
   return {
     title: collection.title,
     description: collection.description,
-    keywords: collection.keywords,
-    alternates: { canonical },
+    keywords,
+    alternates: { canonical, ...languages },
     openGraph: {
       title: collection.title,
       description: collection.description,
@@ -102,6 +113,15 @@ export default async function CollectionPage({ params }: { params: Params }) {
 
   const items = await fetchCollectionItems(collection.source, 24);
   const related = getRelatedCollections(collection, 4);
+  const ownTerms = getSearchTermsForSlug(collection.slug);
+  const relatedSlugs = new Set(related.map((item) => item.slug));
+  const relatedTerms = SEARCH_TERMS.filter(
+    (term) => term.slug !== collection.slug && relatedSlugs.has(term.slug)
+  );
+  const moreTerms = SEARCH_TERMS.filter(
+    (term) => term.slug !== collection.slug && !relatedSlugs.has(term.slug)
+  ).slice(0, 8);
+  const relatedSearches = [...relatedTerms, ...moreTerms].slice(0, 16);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-24 pb-16 space-y-8 sm:space-y-10 animate-fade-in">
@@ -308,6 +328,38 @@ export default async function CollectionPage({ params }: { params: Params }) {
           ))}
         </div>
       </section>
+
+      {/* Exact-match search phrases -> related landing pages. The literal
+          query is used as anchor text so search engines can associate each
+          phrase with the right URL. */}
+      {relatedSearches.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg sm:text-2xl font-bold text-white">Related searches</h2>
+          {ownTerms.length > 0 && (
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              This page answers searches for{' '}
+              <span className="text-slate-200 font-semibold">{ownTerms.join(' · ')}</span> and more.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {relatedSearches.map((term) => (
+              <Link
+                key={term.phrase}
+                href={term.href}
+                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
+              >
+                {term.phrase}
+              </Link>
+            ))}
+            <Link
+              href="/collections"
+              className="px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
+            >
+              All collections →
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

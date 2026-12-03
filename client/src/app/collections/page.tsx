@@ -2,17 +2,32 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight, Compass, Film, Flame, Sparkles, Star, Tv } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
-import { COLLECTIONS, COLLECTION_GROUPS } from '@/data/collections';
+import { COLLECTIONS, COLLECTION_GROUPS, SEARCH_TERM_GROUPS } from '@/data/collections';
 import { SITE_URL } from '@/utils/sitemap';
 
 const title = 'Browse Movies & TV Shows — All Collections | MovieVerse Pro';
 const description =
-  'Explore every MovieVerse Pro collection: new movies, movies 2024 and 2025, free movies, horror, comedy, Tollywood and the biggest upcoming releases.';
+  'Explore every MovieVerse Pro collection: new movies, movies 2024 full movie, movies in 2025, free movies, horror, comedy, Tollywood and the biggest upcoming releases.';
 
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ['movie collections', 'browse movies', 'new movies', 'free movies', 'movies by genre', 'tv shows online'],
+  keywords: [
+    'movie collections',
+    'browse movies',
+    'new movies',
+    'movies 2024 full movie',
+    'movies that are out',
+    'movies in 2025',
+    'free movies',
+    'movies for watch',
+    'website for free movies',
+    'movies by genre',
+    'tollywood movies',
+    'to watch tv shows',
+    'great tv shows on netflix',
+    'tv shows online',
+  ],
   alternates: { canonical: '/collections' },
   openGraph: { title, description, url: '/collections', siteName: 'MovieVerse Pro', type: 'website' },
   twitter: { card: 'summary_large_image', title, description },
@@ -130,6 +145,42 @@ export default function CollectionsIndexPage() {
           </section>
         );
       })}
+
+      {/* Keyword directory: every exact search phrase used to discover the
+          site, linked with the literal query as anchor text. This is the hub
+          Google and Bing crawl to understand what each collection answers. */}
+      <section className="space-y-5 rounded-3xl border border-white/10 bg-[#14151c] p-5 sm:p-8">
+        <div className="space-y-2 border-b border-white/10 pb-4">
+          <h2 className="text-lg sm:text-2xl font-bold text-white">
+            Popular searches: movies, free streaming and TV shows
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-4xl">
+            Looking for new movies, a movies 2024 full movie, movies that are out, movies in 2025, free movies,
+            movies for watch, a website for free movies, horror movies, comedies movies, romance in movies,
+            scary movies, actions movies, animated movies, funny movies, movies zombies or old movies? Everything
+            is one link away. You can also jump to Tollywood movies, movies hindi new, movies tamil new, new telugu
+            movies, movies full telugu, to watch tv shows, great tv shows on netflix, where watch game of thrones
+            free, squid game streaming or squid game 2 streaming italiano.
+          </p>
+        </div>
+
+        {SEARCH_TERM_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-2">
+            <h3 className="text-xs font-black uppercase tracking-wider text-brand-300">{group.label}</h3>
+            <div className="flex flex-wrap gap-2">
+              {group.terms.map((term) => (
+                <Link
+                  key={`${group.label}-${term.phrase}`}
+                  href={term.href}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
+                >
+                  {term.phrase}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

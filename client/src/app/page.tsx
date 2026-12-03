@@ -4,7 +4,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Flame, Star, Sparkles, MonitorPlay, Tv, Film, Bookmark, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import Link from 'next/link';
 import EzoicAdSlot from '@/components/EzoicAdSlot';
-import { POPULAR_SEARCHES } from '@/data/collections';
+import JsonLd from '@/components/JsonLd';
+import { HOME_FAQS, SEARCH_TERM_GROUPS } from '@/data/collections';
+
+const homeFaqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: HOME_FAQS.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
 
 interface MediaItem {
   _id: string;
@@ -293,9 +304,11 @@ export default function Home() {
 
   return (
     <div className="space-y-8 sm:space-y-12 pb-20 animate-fade-in">
+      <JsonLd data={homeFaqJsonLd} />
+
       {/* Static, crawlable H1 for search engines (the visible hero title is a movie name). */}
       <h1 className="sr-only">
-        MovieVerse Pro — Watch New Movies, Free Movies and TV Shows Online in HD
+        MovieVerse Pro — Watch New Movies, Free Movies, Movies 2024 &amp; 2025 and TV Shows Online in HD
       </h1>
       
       {/* CineB-Style Cinematic Hero Slider with Touch-Swipe Support */}
@@ -600,38 +613,70 @@ export default function Home() {
 
       {/* Popular searches + crawlable intro copy for search engines */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-4">
+        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-5">
           <h2 className="text-lg sm:text-2xl font-bold text-white">
             Watch Movies Online Free — New Releases, Genres & TV Shows
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            MovieVerse Pro is a free movie and TV streaming catalog covering new 2024 and 2025 releases,
-            classic films, and every major genre. Browse new movies, movies out now, horror and scary movies,
-            comedy, romance, action, animation and zombie films, or dive into Tollywood, Bollywood, Tamil and
-            Telugu cinema. Every title opens a detail page with a trailer, cast, rating and an HD player.
+            MovieVerse Pro is a free movie and TV streaming catalog covering new movies, a movies 2024 full movie,
+            movies in 2025, movies that are out now, classic old movies, and every major genre. Browse free movies,
+            movies for watch, a website for free movies, horror and scary movies, comedies movies, romance in movies,
+            actions movies, animated movies, funny movies and movies zombies, or dive into Tollywood movies,
+            movies hindi new, movies tamil new, new telugu movies and movies full telugu. Every title opens a
+            detail page with a trailer, cast, rating and an HD player.
           </p>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
             Looking for a specific title or series? Search for The Odyssey, Heart of the Beast,
             Spider-Man: Brand New Day, Avengers: Doomsday, Resident Evil, Home Alone, The Hunger Games:
-            The Ballad of Songbirds &amp; Snakes, Mutiny, Obsession, Game of Thrones or Squid Game — or browse
-            the collections below to see what is streaming right now.
+            The Ballad of Songbirds &amp; Snakes, Mutiny or Obsession. For TV, jump straight to where to watch
+            Game of Thrones free, squid game streaming, or squid game 2 streaming italiano — or browse
+            to watch tv shows and great tv shows on netflix below.
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            {POPULAR_SEARCHES.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
-              >
-                {item.label}
-              </Link>
+
+          <div className="space-y-4 pt-1">
+            {SEARCH_TERM_GROUPS.map((group) => (
+              <div key={group.label} className="space-y-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-brand-300">{group.label}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {group.terms.map((term) => (
+                    <Link
+                      key={`${group.label}-${term.phrase}`}
+                      href={term.href}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
+                    >
+                      {term.phrase}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             ))}
             <Link
               href="/collections"
-              className="px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
+              className="inline-flex px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
             >
               All collections →
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ — targets the head terms people actually search for and feeds the
+          FAQPage schema above so Bing/Google can show rich answers. */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg sm:text-2xl font-bold text-white">
+            Frequently asked questions about free movie streaming
+          </h2>
+          <div className="divide-y divide-white/5">
+            {HOME_FAQS.map((faq) => (
+              <details key={faq.q} className="group py-3">
+                <summary className="cursor-pointer list-none flex items-start justify-between gap-3 text-sm font-bold text-white">
+                  <span>{faq.q}</span>
+                  <ChevronRight className="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0 group-open:rotate-90 transition-transform" />
+                </summary>
+                <p className="pt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">{faq.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

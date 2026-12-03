@@ -1327,3 +1327,158 @@ export const FOOTER_SEARCHES: Array<{ label: string; href: string }> = [
   const collection = COLLECTION_MAP.get(slug)!;
   return { label: collection.heading, href: `/collections/${collection.slug}` };
 });
+
+/**
+ * Exact phrases people type into Google, mapped to the page that answers them.
+ *
+ * These are rendered as visible internal links on the home page, the
+ * collections hub and every collection page. The anchor text is the literal
+ * query, which is the strongest on-page relevance signal we control — it tells
+ * Google "this URL is the page for this phrase" without keyword stuffing
+ * hidden text.
+ */
+export interface SearchTermLink {
+  /** The literal query, used as anchor text. */
+  phrase: string;
+  href: string;
+  /** Collection slug the phrase points at. */
+  slug: string;
+}
+
+export const SEARCH_TERM_GROUPS: Array<{ label: string; terms: SearchTermLink[] }> = [
+  {
+    label: 'New & upcoming movies',
+    terms: [
+      { phrase: 'new movies', href: '/collections/new-movies', slug: 'new-movies' },
+      { phrase: 'movies 2024 full movie', href: '/collections/movies-2024', slug: 'movies-2024' },
+      { phrase: 'new 2024 movies', href: '/collections/movies-2024', slug: 'movies-2024' },
+      { phrase: 'new movies 2024', href: '/collections/movies-2024', slug: 'movies-2024' },
+      { phrase: 'movies 2024', href: '/collections/movies-2024', slug: 'movies-2024' },
+      { phrase: 'best new movies', href: '/collections/best-new-movies', slug: 'best-new-movies' },
+      { phrase: 'movies out now', href: '/collections/movies-out-now', slug: 'movies-out-now' },
+      { phrase: 'movies that are out', href: '/collections/movies-out-now', slug: 'movies-out-now' },
+      { phrase: 'movies in 2025', href: '/collections/movies-2025', slug: 'movies-2025' },
+      { phrase: 'movies of 2025', href: '/collections/movies-2025', slug: 'movies-2025' },
+      { phrase: 'movies 2025', href: '/collections/movies-2025', slug: 'movies-2025' },
+      { phrase: 'upcoming movies 2026', href: '/collections/upcoming-movies', slug: 'upcoming-movies' },
+    ],
+  },
+  {
+    label: 'Free movie streaming',
+    terms: [
+      { phrase: 'free movies', href: '/collections/free-movies', slug: 'free-movies' },
+      { phrase: 'movies for watch', href: '/collections/movies-for-watch', slug: 'movies-for-watch' },
+      { phrase: 'website for free movies', href: '/collections/free-movie-websites', slug: 'free-movie-websites' },
+      { phrase: 'free sites movies', href: '/collections/free-movie-websites', slug: 'free-movie-websites' },
+      { phrase: 'watch movies online free', href: '/collections/watch-movies-online-free', slug: 'watch-movies-online-free' },
+      { phrase: 'free movie websites', href: '/collections/free-movie-websites', slug: 'free-movie-websites' },
+      { phrase: 'movies to watch tonight', href: '/collections/movies-for-watch', slug: 'movies-for-watch' },
+    ],
+  },
+  {
+    label: 'Movies by genre',
+    terms: [
+      { phrase: 'horror movies', href: '/collections/horror-movies', slug: 'horror-movies' },
+      { phrase: 'scary movies', href: '/collections/scary-movies', slug: 'scary-movies' },
+      { phrase: 'comedies movies', href: '/collections/comedy-movies', slug: 'comedy-movies' },
+      { phrase: 'funny movies', href: '/collections/funny-movies', slug: 'funny-movies' },
+      { phrase: 'romance in movies', href: '/collections/romance-movies', slug: 'romance-movies' },
+      { phrase: 'actions movies', href: '/collections/action-movies', slug: 'action-movies' },
+      { phrase: 'animated movies', href: '/collections/animated-movies', slug: 'animated-movies' },
+      { phrase: 'movies zombies', href: '/collections/zombie-movies', slug: 'zombie-movies' },
+      { phrase: 'old movies', href: '/collections/old-movies', slug: 'old-movies' },
+    ],
+  },
+  {
+    label: 'Tollywood, Hindi, Tamil & Telugu cinema',
+    terms: [
+      { phrase: 'tollywood movies', href: '/collections/tollywood-movies', slug: 'tollywood-movies' },
+      { phrase: 'movies hindi new', href: '/collections/movies-hindi-new', slug: 'movies-hindi-new' },
+      { phrase: 'movies tamil new', href: '/collections/movies-tamil-new', slug: 'movies-tamil-new' },
+      { phrase: 'new telugu movies', href: '/collections/new-telugu-movies', slug: 'new-telugu-movies' },
+      { phrase: 'movies full telugu', href: '/collections/tollywood-movies', slug: 'tollywood-movies' },
+    ],
+  },
+  {
+    label: 'TV shows & streaming',
+    terms: [
+      { phrase: 'to watch tv shows', href: '/collections/tv-shows', slug: 'tv-shows' },
+      { phrase: 'great tv shows on netflix', href: '/collections/netflix-tv-shows', slug: 'netflix-tv-shows' },
+      { phrase: 'netflix series', href: '/collections/netflix-tv-shows', slug: 'netflix-tv-shows' },
+      { phrase: 'where watch game of thrones', href: '/collections/watch-game-of-thrones', slug: 'watch-game-of-thrones' },
+      { phrase: 'where watch game of thrones free', href: '/collections/watch-game-of-thrones', slug: 'watch-game-of-thrones' },
+      { phrase: 'squid game streaming', href: '/collections/squid-game-streaming', slug: 'squid-game-streaming' },
+      { phrase: 'squid game 2 streaming italiano', href: '/collections/squid-game-2-streaming-italiano', slug: 'squid-game-2-streaming-italiano' },
+    ],
+  },
+  {
+    label: 'Spotlight movies',
+    terms: [
+      { phrase: 'The Odyssey', href: '/collections/the-odyssey', slug: 'the-odyssey' },
+      { phrase: 'Heart of the Beast', href: '/collections/heart-of-the-beast', slug: 'heart-of-the-beast' },
+      { phrase: 'Spider-Man: Brand New Day', href: '/collections/spider-man-brand-new-day', slug: 'spider-man-brand-new-day' },
+      { phrase: 'Resident Evil', href: '/collections/resident-evil', slug: 'resident-evil' },
+      { phrase: 'Home Alone', href: '/collections/home-alone', slug: 'home-alone' },
+      {
+        phrase: 'The Hunger Games: The Ballad of Songbirds & Snakes',
+        href: '/collections/hunger-games-ballad-of-songbirds-and-snakes',
+        slug: 'hunger-games-ballad-of-songbirds-and-snakes',
+      },
+      { phrase: 'Mutiny', href: '/collections/mutiny', slug: 'mutiny' },
+      { phrase: 'Obsession', href: '/collections/obsession', slug: 'obsession' },
+      { phrase: 'Avengers: Doomsday', href: '/collections/avengers-doomsday', slug: 'avengers-doomsday' },
+    ],
+  },
+];
+
+/** Flat list of every exact search phrase, in display order. */
+export const SEARCH_TERMS: SearchTermLink[] = SEARCH_TERM_GROUPS.flatMap((group) => group.terms);
+
+/** Exact phrases that should be attached to a collection's meta keywords. */
+export function getSearchTermsForSlug(slug: string): string[] {
+  return SEARCH_TERMS.filter((term) => term.slug === slug).map((term) => term.phrase);
+}
+
+/** Short, high-intent FAQ used on the home page (and its FAQPage schema). */
+export const HOME_FAQS: FaqItem[] = [
+  {
+    q: 'Where can I watch new movies online for free?',
+    a: 'MovieVerse Pro lists new movies and recent releases with free HD streaming links. Open the New Movies collection to see what is playing now, then pick a title and press play — no subscription or download is required.',
+  },
+  {
+    q: 'Can I watch a movies 2024 full movie online?',
+    a: 'Yes. The Movies 2024 collection gathers popular 2024 films in one place. Every poster opens a detail page with the trailer, cast, rating and full-movie streaming servers.',
+  },
+  {
+    q: 'What are the best new movies to watch right now?',
+    a: 'The Best New Movies collection ranks recent releases by popularity and rating, so the first titles you see are the ones most people are watching this week.',
+  },
+  {
+    q: 'Are the free movies really free?',
+    a: 'Yes. MovieVerse Pro does not charge a subscription for streaming. You can browse, search and watch free movies in HD on mobile, tablet or desktop without signing up.',
+  },
+  {
+    q: 'Where can I watch Game of Thrones for free?',
+    a: 'The Where to Watch Game of Thrones page links all eight seasons and every episode, with the free streaming servers attached to each episode page.',
+  },
+  {
+    q: 'Is Squid Game 2 streaming in italiano available?',
+    a: 'Sì. La pagina Squid Game 2 streaming italiano raccoglie la seconda stagione, gli episodi e le informazioni sulla trama, con streaming HD su desktop e mobile.',
+  },
+  {
+    q: 'Does MovieVerse Pro have horror, comedy, romance, action, animated and zombie movies?',
+    a: 'Yes. Each genre has its own collection — horror movies, scary movies, comedy movies, romance movies, action movies, animated movies and zombie movies — updated from TMDB.',
+  },
+  {
+    q: 'Can I watch Tollywood, Hindi, Tamil and Telugu movies?',
+    a: 'Yes. Indian cinema has dedicated pages for Tollywood movies, new Hindi movies, new Tamil movies and new Telugu movies, including full Telugu films.',
+  },
+  {
+    q: 'What TV shows can I watch, including Netflix series?',
+    a: 'Browse all TV shows or the Netflix TV Shows collection to find popular series, Netflix originals and the biggest streaming hits, with season and episode lists.',
+  },
+  {
+    q: 'Is MovieVerse Pro free to use?',
+    a: 'Yes. MovieVerse Pro is free to browse and stream. Search for any title, open its detail page and choose a streaming server to start watching in HD.',
+  },
+];
