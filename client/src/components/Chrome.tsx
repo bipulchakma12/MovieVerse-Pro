@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { AmbientBackground } from '@/components/AmbientBackground';
 
 /**
  * Renders the site chrome (Navbar/Footer) everywhere except the fullscreen
@@ -18,7 +19,8 @@ export function Chrome({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="relative isolate flex flex-col min-h-screen">
+      <AmbientBackground />
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />

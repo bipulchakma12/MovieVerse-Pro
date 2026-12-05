@@ -162,19 +162,23 @@ export default function RootLayout({
       <head>
         {/* Google Tag Manager */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T2MPR28W"></script>
-        <script>
-          {`window.dataLayer = window.dataLayer || [];
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());`}
-        </script>
+            gtag('js', new Date());`,
+          }}
+        />
 
         {/* Ezoic — Step 2: Site Integration (header scripts; privacy first) */}
         <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
         <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
         <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
-        <script>
-          {`window.ezstandalone = window.ezstandalone || {}; ezstandalone.cmd = ezstandalone.cmd || [];`}
-        </script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.ezstandalone = window.ezstandalone || {}; ezstandalone.cmd = ezstandalone.cmd || [];`,
+          }}
+        />
         <script src="//ezoicanalytics.com/analytics.js"></script>
 
         {/* Resource Preconnection for High-Speed Image & API Delivery */}
@@ -184,7 +188,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://api.themoviedb.org" />
         
         {/* Theme and Web App Config */}
-        <meta name="theme-color" content="#0b0c10" />
+        <meta name="theme-color" content="#06060e" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 

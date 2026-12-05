@@ -25,6 +25,9 @@ yarn-error.log*
 logs
 *.log
 
+# Local analytics persistence (generated at runtime)
+mv_analytics_persistent_v1.json
+
 # Operating System
 .DS_Store
 Thumbs.db

@@ -118,10 +118,11 @@ export const Navbar: React.FC = () => {
     <header
       className={`fixed top-0 inset-x-0 z-50 w-full transition-all duration-300 border-none ${
         isScrolled
-          ? 'bg-slate-950/95 backdrop-blur-md shadow-2xl py-0'
+          ? 'bg-[#07070f]/80 backdrop-blur-xl shadow-[0_18px_45px_-20px_rgba(0,0,0,0.9)] py-0 border-b border-white/10'
           : 'bg-gradient-to-b from-black/80 via-black/30 to-transparent py-1'
       }`}
     >
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-brand-500/60 to-transparent" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
@@ -129,7 +130,7 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-5 xl:gap-8 flex-shrink-0">
             <Link href="/" className="flex items-center group flex-shrink-0">
               <span className="text-2xl font-black text-white tracking-tight transition-transform group-hover:scale-105 drop-shadow whitespace-nowrap">
-                MovieVerse<span className="text-brand-500 font-black">Pro</span>
+                MovieVerse<span className="text-gradient font-black">Pro</span>
               </span>
             </Link>
 
@@ -141,7 +142,7 @@ export const Navbar: React.FC = () => {
                 href="/"
                 className={`group relative overflow-hidden px-4 py-1.5 rounded-full transition-all duration-500 flex items-center gap-2 text-xs xl:text-sm select-none ${
                   pathname === '/'
-                    ? 'bg-gradient-to-r from-brand-600 to-rose-600 text-white shadow-lg shadow-brand-600/40 font-bold scale-105'
+                    ? 'bg-gradient-to-r from-brand-600 to-cyan-500 text-white shadow-lg shadow-brand-600/40 font-bold scale-105'
                     : 'text-slate-300 border border-transparent hover:border-brand-500/40 hover:shadow-lg hover:shadow-brand-500/20 hover:scale-105 active:scale-95'
                 }`}
               >
@@ -161,7 +162,7 @@ export const Navbar: React.FC = () => {
                 href="/trending"
                 className={`group relative overflow-hidden px-4 py-1.5 rounded-full transition-all duration-500 flex items-center gap-2 text-xs xl:text-sm select-none ${
                   pathname === '/trending'
-                    ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-lg shadow-rose-600/40 font-bold scale-105'
+                    ? 'bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-lg shadow-fuchsia-600/40 font-bold scale-105'
                     : 'text-slate-300 border border-transparent hover:border-rose-500/40 hover:shadow-lg hover:shadow-rose-500/20 hover:scale-105 active:scale-95'
                 }`}
               >
@@ -181,7 +182,7 @@ export const Navbar: React.FC = () => {
                 href="/tv"
                 className={`group relative overflow-hidden px-4 py-1.5 rounded-full transition-all duration-500 flex items-center gap-2 text-xs xl:text-sm select-none ${
                   pathname === '/tv'
-                    ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-600/40 font-bold scale-105'
+                    ? 'bg-gradient-to-r from-sky-600 to-cyan-500 text-white shadow-lg shadow-sky-600/40 font-bold scale-105'
                     : 'text-slate-300 border border-transparent hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/20 hover:scale-105 active:scale-95'
                 }`}
               >
@@ -290,7 +291,7 @@ export const Navbar: React.FC = () => {
 
               {/* CineB Live Auto-Suggest Dropdown Modal */}
               {showDropdown && searchQuery.trim().length >= 2 && (
-                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl bg-[#14151c]/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden z-50 animate-fade-in">
+                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl bg-[#0b0b16]/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden z-50 animate-fade-in">
                   {isSearching ? (
                     <div className="p-4 flex items-center justify-center gap-2 text-xs text-slate-400">
                       <Loader2 className="w-4 h-4 text-brand-500 animate-spin" />
@@ -377,7 +378,7 @@ export const Navbar: React.FC = () => {
 
                 {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#14151c] border border-white/10 shadow-2xl py-2 z-50 divide-y divide-slate-800">
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0b0b16] border border-white/10 shadow-2xl py-2 z-50 divide-y divide-white/10">
                     <div className="px-4 py-3">
                       <p className="text-sm font-bold text-white truncate">{user.name}</p>
                       <p className="text-xs text-slate-400 truncate">{user.email}</p>
@@ -432,7 +433,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <Link
                 href="/login"
-                className="hidden sm:flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md shadow-brand-600/30 transition-all hover:scale-105 active:scale-95"
+                className="hidden sm:flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-cyan-500 hover:brightness-110 rounded-xl shadow-glow transition-all hover:scale-105 active:scale-95"
               >
                 <User className="w-3.5 h-3.5" /> Sign In
               </Link>
@@ -456,7 +457,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-white/10 px-4 pt-3 pb-6 space-y-4 bg-slate-950/95 backdrop-blur-xl transition-colors">
+        <div className="lg:hidden border-t border-white/10 px-4 pt-3 pb-6 space-y-4 bg-[#07070f]/95 backdrop-blur-xl transition-colors">
           
           {/* Mobile Search Form with 4-Color Right-to-Left Border */}
           <div ref={mobileSearchRef} className="relative">

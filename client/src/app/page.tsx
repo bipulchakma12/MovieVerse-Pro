@@ -1,11 +1,35 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Flame, Star, Sparkles, MonitorPlay, Tv, Film, Bookmark, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import {
+  Play,
+  Flame,
+  Star,
+  Sparkles,
+  MonitorPlay,
+  Tv,
+  Film,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  ArrowRight,
+  BadgeCheck,
+  Zap,
+} from 'lucide-react';
 import Link from 'next/link';
 import EzoicAdSlot from '@/components/EzoicAdSlot';
 import JsonLd from '@/components/JsonLd';
+import { TiltCard } from '@/components/TiltCard';
+import { Reveal } from '@/components/Reveal';
 import { HOME_FAQS, SEARCH_TERM_GROUPS } from '@/data/collections';
+
+/**
+ * Royalty-free cinematic clips used as the hero's ambient background.
+ * Self-hosted in /public/videos so the motion never depends on a third-party
+ * embed (YouTube embeds are blocked on many hosts/networks).
+ */
+const HERO_VIDEO_SOURCES = ['/videos/hero-projector.mp4', '/videos/hero-film-reel.mp4'];
 
 const homeFaqJsonLd = {
   '@context': 'https://schema.org',
@@ -127,6 +151,10 @@ export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [loading, setLoading] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [videoEnabled, setVideoEnabled] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoSourceIndex, setVideoSourceIndex] = useState(0);
+  const [videoExhausted, setVideoExhausted] = useState(false);
   const slideTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Mobile Touch Swipe Gesture Detection
@@ -276,12 +304,12 @@ export default function Home() {
 
     slideTimerRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 5000);
+    }, videoEnabled ? 9000 : 5000);
 
     return () => {
       if (slideTimerRef.current) clearInterval(slideTimerRef.current);
     };
-  }, [heroSlides, isPaused, currentSlide]);
+  }, [heroSlides, isPaused, currentSlide, videoEnabled]);
 
   const nextSlide = () => {
     if (heroSlides.length === 0) return;
@@ -295,6 +323,27 @@ export default function Home() {
 
   const currentHero = heroSlides[currentSlide] || heroSlides[0];
 
+  // Respect reduced-motion and data-saver preferences before loading a video.
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection = (navigator as any).connection;
+    setVideoEnabled(!reducedMotion && !connection?.saveData);
+  }, []);
+
+  // Show the movie backdrop until the background clip is actually playable.
+  useEffect(() => {
+    setVideoReady(false);
+  }, [videoSourceIndex]);
+
+  const handleVideoError = () => {
+    setVideoReady(false);
+    if (videoSourceIndex + 1 < HERO_VIDEO_SOURCES.length) {
+      setVideoSourceIndex(videoSourceIndex + 1);
+    } else {
+      setVideoExhausted(true);
+    }
+  };
+
   const displayedMedia =
     activeTab === 'all'
       ? allMedia
@@ -303,7 +352,7 @@ export default function Home() {
       : allMedia.filter((item) => item.type === 'tv');
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-20 animate-fade-in">
+    <div className="relative space-y-10 sm:space-y-16 pb-24 animate-fade-in">
       <JsonLd data={homeFaqJsonLd} />
 
       {/* Static, crawlable H1 for search engines (the visible hero title is a movie name). */}
@@ -311,7 +360,7 @@ export default function Home() {
         MovieVerse Pro — Watch New Movies, Free Movies, Movies 2024 &amp; 2025 and TV Shows Online in HD
       </h1>
       
-      {/* CineB-Style Cinematic Hero Slider with Touch-Swipe Support */}
+      {/* Cinematic 3D Hero */}
       {currentHero && (
         <section
           onTouchStart={handleTouchStart}
@@ -319,73 +368,171 @@ export default function Home() {
           onTouchEnd={handleTouchEnd}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative w-full h-[480px] sm:h-[580px] lg:h-[680px] overflow-hidden bg-slate-950 select-none group"
+          className="relative w-full min-h-[600px] sm:min-h-[660px] lg:min-h-[720px] overflow-hidden select-none group"
         >
-          {/* Background Backdrop Image with Smooth Crossfade & High-Speed LCP Delivery */}
+          {/* Backdrop + aurora lighting */}
           <div className="absolute inset-0 z-0 overflow-hidden">
+            {/* Movie backdrop: poster/LCP image and graceful fallback if video cannot play */}
             <img
               key={currentHero._id}
               src={currentHero.bannerUrl ? currentHero.bannerUrl.replace('/original/', '/w1280/') : (currentHero.posterUrl || '').replace('/original/', '/w780/')}
               alt={`${currentHero.title} backdrop`}
               width={1280}
               height={720}
-              className="w-full h-full object-cover object-center animate-fade-in transform scale-105 duration-1000 ease-out"
+              className="animate-kenburns h-full w-full object-cover object-center opacity-100"
               loading="eager"
               fetchPriority="high"
               decoding="async"
             />
-            {/* CineB Crystal-Clear Full-Light Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent max-w-xl sm:max-w-2xl" />
-            <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0b0c10] via-[#0b0c10]/40 to-transparent" />
-            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 to-transparent" />
-          </div>
 
-          {/* Left Hero Content Info */}
-          <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-center pt-20 sm:pt-24 pb-12 sm:pb-16 space-y-3 sm:space-y-6">
-            
-            {/* Big Bold Movie Title */}
-            <h2 className="text-2xl sm:text-4xl lg:text-6xl font-black text-white leading-tight max-w-3xl drop-shadow-lg tracking-tight line-clamp-2">
-              {currentHero.title}
-            </h2>
-
-            {/* Meta Tags Row: HD Badge | Duration | IMDB Rating */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[11px] sm:text-sm">
-              <span className="px-2 py-0.5 rounded bg-[#00e054] text-black font-black text-[10px] sm:text-xs tracking-wider shadow">
-                HD
-              </span>
-              <span className="text-slate-300 font-medium">
-                Duration: <strong className="text-white">{currentHero.runtimeOrSeasons || '145min'}</strong>
-              </span>
-              <span className="flex items-center gap-1 font-semibold">
-                <span className="text-[#f5c518] font-black">IMDB:</span>
-                <span className="text-white font-bold">{currentHero.ratingAverage || 7.9}</span>
-              </span>
-              <span className="text-slate-400">
-                Year: <span className="text-slate-200">{currentHero.releaseYear || 2024}</span>
-              </span>
-            </div>
-
-            {/* Storyline / Overview snippet */}
-            {currentHero.storyline && (
-              <p className="text-xs sm:text-sm text-slate-300/90 line-clamp-2 sm:line-clamp-3 max-w-2xl leading-relaxed hidden sm:block">
-                {currentHero.storyline}
-              </p>
+            {/* Ambient cinema footage — muted, looping and non-interactive */}
+            {videoEnabled && !videoExhausted && (
+              <div
+                className={`absolute inset-0 overflow-hidden transition-opacity duration-[1400ms] ease-out ${
+                  videoReady ? 'opacity-80 mix-blend-screen' : 'opacity-0'
+                }`}
+              >
+                <video
+                  key={HERO_VIDEO_SOURCES[videoSourceIndex]}
+                  src={HERO_VIDEO_SOURCES[videoSourceIndex]}
+                  poster={currentHero.bannerUrl ? currentHero.bannerUrl.replace('/original/', '/w1280/') : undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  disablePictureInPicture
+                  controls={false}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  onCanPlay={(event) => {
+                    setVideoReady(true);
+                    // If the browser blocks muted autoplay, keep the Ken Burns
+                    // backdrop instead of showing a frozen video frame.
+                    event.currentTarget.play().catch(() => setVideoExhausted(true));
+                  }}
+                  onError={handleVideoError}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
             )}
 
-            {/* Action Buttons: Watch Now & Details */}
-            <div className="pt-1 sm:pt-2 flex items-center gap-3">
-              <Link
-                href={currentHero.type === 'tv' ? `/tv/${currentHero.slug || currentHero._id}` : `/movie/${currentHero.slug || currentHero._id}`}
-                className="px-5 sm:px-8 py-2.5 sm:py-3.5 rounded-full bg-[#00e054] hover:bg-[#00c74a] text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-lg shadow-[#00e054]/30 hover:scale-105 active:scale-95"
-              >
-                <Play className="w-4 h-4 fill-current" /> Watch now
-              </Link>
-              <Link
-                href={currentHero.type === 'tv' ? `/tv/${currentHero.slug || currentHero._id}` : `/movie/${currentHero.slug || currentHero._id}`}
-                className="px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md border border-white/10 transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5"
-              >
-                <Info className="w-4 h-4" /> Details
-              </Link>
+            {/* Cinematic colour grade + readability gradients */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#05050c] via-[#05050c]/70 to-[#05050c]/15" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#3b0764]/35 via-transparent to-[#083344]/30 mix-blend-color" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_32%,rgba(139,92,246,0.34),transparent_45%),radial-gradient(circle_at_88%_72%,rgba(34,211,238,0.2),transparent_42%)]" />
+            <div className="pointer-events-none absolute -inset-x-1/3 top-0 h-full animate-light-sweep bg-[linear-gradient(115deg,transparent_38%,rgba(196,181,253,0.16)_50%,transparent_62%)]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#06060e]/45 via-transparent to-[#06060e]" />
+            <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#06060e] via-[#06060e]/70 to-transparent" />
+            <div className="absolute inset-0 bg-grid opacity-20" />
+            <div className="film-grain absolute inset-0" />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16 sm:pb-20">
+            <div className="grid min-w-0 lg:grid-cols-[1.1fr_0.9fr] items-center gap-10 min-h-[500px]">
+
+              {/* Copy + actions */}
+              <div className="min-w-0 max-w-2xl space-y-4 sm:space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0e0e1c]/80 backdrop-blur-xl px-3.5 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-white shadow-glow">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
+                  </span>
+                  Now streaming in 4K
+                  <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+                </div>
+
+                <h2 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[0.98] tracking-tight text-gradient-hero break-words line-clamp-3">
+                  {currentHero.title}
+                </h2>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/25 bg-cyan-400/10 px-2.5 py-1 text-cyan-200">
+                    <BadgeCheck className="h-3.5 w-3.5" /> HD 4K
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {currentHero.ratingAverage || 7.9} IMDb
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
+                    {currentHero.releaseYear || 2024}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
+                    {currentHero.runtimeOrSeasons || '145min'}
+                  </span>
+                </div>
+
+                {currentHero.storyline && (
+                  <p className="hidden sm:block max-w-xl text-sm leading-relaxed text-slate-300/90 line-clamp-3">
+                    {currentHero.storyline}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                    href={currentHero.type === 'tv' ? `/tv/${currentHero.slug || currentHero._id}` : `/movie/${currentHero.slug || currentHero._id}`}
+                    className="btn-3d shine px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-brand-600 via-violet-500 to-cyan-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-glow hover:brightness-110"
+                  >
+                    <Play className="w-4 h-4 fill-current" /> Watch now
+                  </Link>
+                  <Link
+                    href={currentHero.type === 'tv' ? `/tv/${currentHero.slug || currentHero._id}` : `/movie/${currentHero.slug || currentHero._id}`}
+                    className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-full border border-white/15 bg-white/10 backdrop-blur-md text-white font-bold text-xs sm:text-sm hover:bg-white/20 transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-1.5"
+                  >
+                    <Info className="w-4 h-4" /> Details
+                  </Link>
+                  <Link
+                    href={currentHero.type === 'tv' ? '/tv' : '/trending'}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-2 py-3 text-xs font-bold text-slate-300 hover:text-white transition-colors"
+                  >
+                    Explore more <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] text-slate-400">
+                  <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-amber-400" /> Instant play</span>
+                  <span className="h-1 w-1 rounded-full bg-slate-600" />
+                  <span>No sign-up needed</span>
+                  <span className="h-1 w-1 rounded-full bg-slate-600" />
+                  <span>Ad-light experience</span>
+                </div>
+              </div>
+
+              {/* Floating 3D poster */}
+              <div className="hidden lg:flex items-center justify-center hero-poster-scene">
+                <div className="relative w-[280px] xl:w-[320px]">
+                  <div className="hero-orbit" />
+                  <div className="hero-poster-3d">
+                    <img
+                      src={currentHero.posterUrl ? currentHero.posterUrl.replace('/original/', '/w500/') : ''}
+                      alt={`${currentHero.title} poster`}
+                      width={500}
+                      height={750}
+                      className="w-full aspect-[2/3] object-cover"
+                      loading="eager"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0 rounded-[1.4rem] bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200 backdrop-blur-md">
+                      Featured today
+                    </div>
+                  </div>
+
+                  <div className="absolute -right-10 top-6 border border-white/10 bg-[#0e0e1c]/85 backdrop-blur-xl rounded-2xl px-4 py-3 shadow-glow animate-float-soft">
+                    <div className="flex items-center gap-2">
+                      <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">IMDb</p>
+                        <p className="text-sm font-black text-white">{currentHero.ratingAverage || 7.9}/10</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="absolute -left-10 bottom-16 border border-white/10 bg-[#0e0e1c]/85 backdrop-blur-xl rounded-2xl px-4 py-3 shadow-glow-cyan animate-float-soft [animation-delay:1.2s]">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quality</p>
+                    <p className="text-sm font-black text-gradient">4K HDR</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -393,29 +540,29 @@ export default function Home() {
           <button
             onClick={prevSlide}
             aria-label="Previous Slide"
-            className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-white opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/10 z-20 active:scale-90 hidden sm:block"
+            className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full border border-white/10 bg-[#0e0e1c]/85 backdrop-blur-xl text-white opacity-0 group-hover:opacity-100 transition-all z-20 active:scale-90 hidden sm:block hover:shadow-glow"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
           <button
             onClick={nextSlide}
             aria-label="Next Slide"
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-white opacity-0 group-hover:opacity-100 transition-all backdrop-blur-md border border-white/10 z-20 active:scale-90 hidden sm:block"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full border border-white/10 bg-[#0e0e1c]/85 backdrop-blur-xl text-white opacity-0 group-hover:opacity-100 transition-all z-20 active:scale-90 hidden sm:block hover:shadow-glow"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
 
-          {/* Bottom Right Pagination Dots (CineB Style) */}
-          <div className="absolute bottom-5 right-4 sm:right-8 z-20 flex items-center gap-1.5 sm:gap-2 bg-black/50 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
+          {/* Bottom Right Pagination Dots */}
+          <div className="absolute bottom-5 right-4 sm:right-8 z-20 flex items-center gap-1.5 sm:gap-2 border border-white/10 bg-[#0e0e1c]/85 backdrop-blur-xl px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full">
             {heroSlides.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
+                className={`rounded-full transition-all duration-300 ${
                   idx === currentSlide
-                    ? 'bg-white scale-125 ring-2 ring-[#00e054]'
-                    : 'bg-white/40 hover:bg-white/80'
+                    ? 'w-6 h-2 sm:h-2.5 bg-gradient-to-r from-brand-400 to-cyan-400 shadow-glow'
+                    : 'w-2 h-2 sm:w-2.5 sm:h-2.5 bg-white/40 hover:bg-white/80'
                 }`}
               />
             ))}
@@ -429,256 +576,284 @@ export default function Home() {
       </div>
 
       {/* Main Combined Feed: Featured Movies & TV Shows */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-7">
         
         {/* Section Header with Category Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-dark-border pb-3">
-          <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-brand-500 fill-brand-500 animate-pulse" />
-            <h2 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Featured Movies & TV Shows
-            </h2>
+        <Reveal>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500/20 to-cyan-400/10 border border-brand-400/25 text-brand-500 dark:text-brand-300 shadow-glow">
+                <Flame className="w-5 h-5 sm:w-6 sm:h-6 fill-brand-400/30" />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-brand-500 dark:text-brand-300/80">Hand-picked for you</p>
+                <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
+                  Featured Movies &amp; TV Shows
+                </h2>
+              </div>
+            </div>
+
+            {/* Quick Filter Tabs */}
+            <div className="flex items-center gap-1.5 glass-panel p-1.5 rounded-2xl overflow-x-auto scrollbar-none select-none">
+              <button
+                onClick={() => setActiveTab('all')}
+                aria-label="Filter All Featured Titles"
+                className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
+                  activeTab === 'all'
+                    ? 'bg-gradient-to-r from-brand-600 to-cyan-500 text-white shadow-lg shadow-brand-600/40 scale-105'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 hover:scale-105 active:scale-95'
+                }`}
+              >
+                <span className="group-hover:scale-125 transition-transform duration-300">🔥</span>
+                <span>All Titles</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('movie')}
+                aria-label="Filter Movies Only"
+                className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
+                  activeTab === 'movie'
+                    ? 'bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-lg shadow-fuchsia-600/40 scale-105'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-fuchsia-600 dark:hover:text-fuchsia-300 hover:bg-slate-900/5 dark:hover:bg-white/10 hover:scale-105 active:scale-95'
+                }`}
+              >
+                <span className="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300">🍿</span>
+                <span>Movies</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('tv')}
+                aria-label="Filter TV Series Only"
+                className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
+                  activeTab === 'tv'
+                    ? 'bg-gradient-to-r from-sky-600 to-cyan-500 text-white shadow-lg shadow-sky-600/40 scale-105'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-900/5 dark:hover:bg-white/10 hover:scale-105 active:scale-95'
+                }`}
+              >
+                <span className="group-hover:scale-125 group-hover:-translate-y-0.5 transition-transform duration-300">📺</span>
+                <span>TV Series</span>
+              </button>
+            </div>
           </div>
-
-          {/* Quick Filter Tabs: All / Movies / TV Shows with Modern Animated Hover Pills */}
-          <div className="flex items-center gap-1.5 bg-black/40 p-1.5 rounded-2xl border border-white/10 backdrop-blur-md shadow-inner overflow-x-auto scrollbar-none select-none">
-            <button
-              onClick={() => setActiveTab('all')}
-              aria-label="Filter All Featured Titles"
-              className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
-                activeTab === 'all'
-                  ? 'bg-gradient-to-r from-brand-600 to-rose-600 text-white shadow-lg shadow-brand-600/40 scale-105'
-                  : 'text-slate-300 hover:text-white hover:bg-white/15 hover:scale-105 active:scale-95'
-              }`}
-            >
-              <span className="group-hover:scale-125 transition-transform duration-300">🔥</span>
-              <span>All Titles</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('movie')}
-              aria-label="Filter Movies Only"
-              className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
-                activeTab === 'movie'
-                  ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-lg shadow-rose-600/40 scale-105'
-                  : 'text-slate-300 hover:text-rose-300 hover:bg-white/15 hover:scale-105 active:scale-95'
-              }`}
-            >
-              <span className="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300">🍿</span>
-              <span>Movies</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('tv')}
-              aria-label="Filter TV Series Only"
-              className={`group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-1.5 ${
-                activeTab === 'tv'
-                  ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-600/40 scale-105'
-                  : 'text-slate-300 hover:text-sky-300 hover:bg-white/15 hover:scale-105 active:scale-95'
-              }`}
-            >
-              <span className="group-hover:scale-125 group-hover:-translate-y-0.5 transition-transform duration-300">📺</span>
-              <span>TV Series</span>
-            </button>
-          </div>
-        </div>
+        </Reveal>
 
         {/* Media Grid: 2 Columns on Mobile, 6 Columns on Desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
-          {displayedMedia.map((item) => {
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-5">
+          {displayedMedia.map((item, index) => {
             const targetUrl = item.type === 'movie' ? `/movie/${item.slug || item._id}` : `/tv/${item.slug || item._id}`;
             const isTv = item.type === 'tv';
             const optimizedPoster = item.posterUrl ? item.posterUrl.replace('/original/', '/w342/') : 'https://image.tmdb.org/t/p/w342/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg';
 
             return (
-              <Link
-                key={`${item.type}-${item._id}`}
-                href={targetUrl}
-                aria-label={`Stream ${item.title}`}
-                className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md"
-              >
-                <div className="relative aspect-[2/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-900">
-                  <img
-                    src={optimizedPoster}
-                    alt={`${item.title} poster`}
-                    width={342}
-                    height={513}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                    loading="lazy"
-                    decoding="async"
-                  />
+              <Reveal key={`${item.type}-${item._id}`} delay={(index % 6) * 55} className="h-full">
+                <Link
+                  href={targetUrl}
+                  aria-label={`Stream ${item.title}`}
+                  className="group shine relative z-10 flex h-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl glass-panel shadow-card-3d hover:border-brand-400/40 transition-colors"
+                >
+                  <TiltCard className="h-full" intensity={10}>
+                    <div className="pointer-events-none relative aspect-[2/3] overflow-hidden bg-slate-900">
+                      <img
+                        src={optimizedPoster}
+                        alt={`${item.title} poster`}
+                        width={342}
+                        height={513}
+                        draggable={false}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                        loading="lazy"
+                        decoding="async"
+                      />
 
-                  {/* Type Badge */}
-                  <div
-                    className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider backdrop-blur-md flex items-center gap-1 shadow-md ${
-                      isTv ? 'bg-sky-600/90' : 'bg-brand-600/90'
-                    }`}
-                  >
-                    {isTv ? <Tv className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
-                    {isTv ? 'TV' : 'Movie'}
-                  </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-transparent opacity-70 group-hover:opacity-95 transition-opacity duration-300" />
 
-                  {/* Rating Badge */}
-                  <div className="absolute top-1.5 right-1.5 px-1.5 sm:px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md text-[9px] sm:text-[10px] font-bold text-amber-400 flex items-center gap-0.5 sm:gap-1 shadow">
-                    <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400" /> {item.ratingAverage || 8.0}
-                  </div>
+                      {/* Type Badge */}
+                      <div
+                        className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider backdrop-blur-md flex items-center gap-1 shadow-md border border-white/15 ${
+                          isTv ? 'bg-sky-500/80' : 'bg-fuchsia-600/80'
+                        }`}
+                      >
+                        {isTv ? <Tv className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
+                        {isTv ? 'TV' : 'Movie'}
+                      </div>
 
-                  {/* Hover Play Icon Overlay */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/50 transform scale-75 group-hover:scale-100 transition-transform duration-200">
-                      <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current ml-0.5" />
+                      {/* Rating Badge */}
+                      <div className="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[9px] sm:text-[10px] font-bold text-amber-400 flex items-center gap-0.5 sm:gap-1 shadow border border-white/10">
+                        <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400" /> {item.ratingAverage || 8.0}
+                      </div>
+
+                      {/* Hover Play Icon Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-brand-900/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-brand-500 to-cyan-400 text-white flex items-center justify-center shadow-glow transform scale-75 group-hover:scale-100 transition-transform duration-300">
+                          <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="px-1">
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-500 transition-colors">
-                    {item.title}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    <span>{item.releaseYear || 2024}</span>
-                    <span>•</span>
-                    <span className="truncate">{item.runtimeOrSeasons}</span>
-                  </div>
-                </div>
-              </Link>
+                    <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+                      <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1 group-hover:text-brand-400 transition-colors">
+                        {item.title}
+                      </h3>
+                      <div className="mt-1 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>{item.releaseYear || 2024}</span>
+                        <span className="h-0.5 w-0.5 rounded-full bg-slate-500" />
+                        <span className="truncate">{item.runtimeOrSeasons}</span>
+                      </div>
+                    </div>
+                  </TiltCard>
+                </Link>
+              </Reveal>
             );
           })}
         </div>
       </section>
 
-      {/* Feature Highlights Grid with Left-to-Right Sliding Background Animation */}
+      {/* Feature Highlights Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          
-          {/* Card 1: Curated Ratings & Reviews */}
-          <div className="relative overflow-hidden group p-6 sm:p-7 rounded-3xl bg-[#14151c] border border-white/10 shadow-lg hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-500 cursor-pointer select-none">
-            {/* Sliding Background from Left to Right */}
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-500/25 via-amber-500/10 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
-            <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-amber-500 via-amber-400 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-out pointer-events-none" />
+          {[
+            {
+              icon: Star,
+              title: 'Curated Ratings & Reviews',
+              copy: 'Engage with film critics and enthusiasts. Share star ratings, replies, and helpful feedback.',
+              tone: 'amber',
+            },
+            {
+              icon: Flame,
+              title: 'TMDB Live Sync',
+              copy: 'Stream live popular blockbusters and TV series fetched directly from TMDB API with real posters.',
+              tone: 'brand',
+            },
+            {
+              icon: MonitorPlay,
+              title: 'Multi-Server HD Streaming',
+              copy: 'Stream movies & TV series with fast server switching, subtitles, resume memory, and fullscreen support.',
+              tone: 'sky',
+            },
+          ].map((feature, index) => {
+            const Icon = feature.icon;
+            const tones: Record<string, { icon: string; glow: string; orb: string }> = {
+              amber: {
+                icon: 'text-amber-300 bg-amber-400/10 border-amber-300/25 group-hover:bg-amber-400 group-hover:text-black',
+                glow: 'group-hover:border-amber-300/40',
+                orb: 'from-amber-400/25',
+              },
+              brand: {
+                icon: 'text-brand-300 bg-brand-400/10 border-brand-300/25 group-hover:bg-brand-500 group-hover:text-white',
+                glow: 'group-hover:border-brand-300/40',
+                orb: 'from-brand-500/30',
+              },
+              sky: {
+                icon: 'text-cyan-300 bg-cyan-400/10 border-cyan-300/25 group-hover:bg-cyan-400 group-hover:text-black',
+                glow: 'group-hover:border-cyan-300/40',
+                orb: 'from-cyan-400/25',
+              },
+            };
+            const tone = tones[feature.tone];
 
-            <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300 shadow-md">
-                <Star className="w-6 h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-amber-300 transition-colors">
-                Curated Ratings & Reviews
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed group-hover:text-slate-200 transition-colors">
-                Engage with film critics and enthusiasts. Share star ratings, replies, and helpful feedback.
-              </p>
-            </div>
-          </div>
+            return (
+              <Reveal key={feature.title} delay={index * 90} className="h-full">
+                <TiltCard className="h-full" intensity={7}>
+                  <div className={`relative h-full overflow-hidden group p-6 sm:p-7 rounded-3xl glass-panel shadow-card-3d transition-all duration-500 cursor-pointer select-none ${tone.glow}`}>
+                    <div className={`absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gradient-to-br ${tone.orb} to-transparent blur-2xl opacity-70 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
+                    <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-brand-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-          {/* Card 2: TMDB Live Sync */}
-          <div className="relative overflow-hidden group p-6 sm:p-7 rounded-3xl bg-[#14151c] border border-white/10 shadow-lg hover:border-brand-500/40 hover:shadow-2xl hover:shadow-brand-500/10 transition-all duration-500 cursor-pointer select-none">
-            {/* Sliding Background from Left to Right */}
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-600/30 via-rose-600/15 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
-            <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-brand-500 via-rose-500 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-out pointer-events-none" />
-
-            <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-brand-600 group-hover:text-white transition-all duration-300 shadow-md">
-                <Flame className="w-6 h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-brand-300 transition-colors">
-                TMDB Live Sync
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed group-hover:text-slate-200 transition-colors">
-                Stream live popular blockbusters and TV series fetched directly from TMDB API with real posters.
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Multi-Server HD Streaming */}
-          <div className="relative overflow-hidden group p-6 sm:p-7 rounded-3xl bg-[#14151c] border border-white/10 shadow-lg hover:border-sky-500/40 hover:shadow-2xl hover:shadow-sky-500/10 transition-all duration-500 cursor-pointer select-none">
-            {/* Sliding Background from Left to Right */}
-            <div className="absolute inset-0 bg-gradient-to-r from-sky-500/25 via-sky-500/10 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
-            <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-sky-500 via-sky-400 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-out pointer-events-none" />
-
-            <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-sky-500 group-hover:text-black transition-all duration-300 shadow-md">
-                <MonitorPlay className="w-6 h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-sky-300 transition-colors">
-                Multi-Server HD Streaming
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed group-hover:text-slate-200 transition-colors">
-                Stream movies & TV series with fast server switching, subtitles, resume memory, and fullscreen support.
-              </p>
-            </div>
-          </div>
-
+                    <div className="relative z-10">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 shadow-md ${tone.icon}`}>
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+                        {feature.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        {feature.copy}
+                      </p>
+                    </div>
+                  </div>
+                </TiltCard>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
       {/* Popular searches + crawlable intro copy for search engines */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-5">
-          <h2 className="text-lg sm:text-2xl font-bold text-white">
-            Watch Movies Online Free — New Releases, Genres & TV Shows
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            MovieVerse Pro is a free movie and TV streaming catalog covering new movies, a movies 2024 full movie,
-            movies in 2025, movies that are out now, classic old movies, and every major genre. Browse free movies,
-            movies for watch, a website for free movies, horror and scary movies, comedies movies, romance in movies,
-            actions movies, animated movies, funny movies and movies zombies, or dive into Tollywood movies,
-            movies hindi new, movies tamil new, new telugu movies and movies full telugu. Every title opens a
-            detail page with a trailer, cast, rating and an HD player.
-          </p>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Looking for a specific title or series? Search for The Odyssey, Heart of the Beast,
-            Spider-Man: Brand New Day, Avengers: Doomsday, Resident Evil, Home Alone, The Hunger Games:
-            The Ballad of Songbirds &amp; Snakes, Mutiny or Obsession. For TV, jump straight to where to watch
-            Game of Thrones free, squid game streaming, or squid game 2 streaming italiano — or browse
-            to watch tv shows and great tv shows on netflix below.
-          </p>
+        <Reveal>
+          <div className="rounded-3xl glass-panel shadow-card-3d p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-brand-400" />
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
+                Watch Movies Online Free — New Releases, Genres &amp; TV Shows
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              MovieVerse Pro is a free movie and TV streaming catalog covering new movies, a movies 2024 full movie,
+              movies in 2025, movies that are out now, classic old movies, and every major genre. Browse free movies,
+              movies for watch, a website for free movies, horror and scary movies, comedies movies, romance in movies,
+              actions movies, animated movies, funny movies and movies zombies, or dive into Tollywood movies,
+              movies hindi new, movies tamil new, new telugu movies and movies full telugu. Every title opens a
+              detail page with a trailer, cast, rating and an HD player.
+            </p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Looking for a specific title or series? Search for The Odyssey, Heart of the Beast,
+              Spider-Man: Brand New Day, Avengers: Doomsday, Resident Evil, Home Alone, The Hunger Games:
+              The Ballad of Songbirds &amp; Snakes, Mutiny or Obsession. For TV, jump straight to where to watch
+              Game of Thrones free, squid game streaming, or squid game 2 streaming italiano — or browse
+              to watch tv shows and great tv shows on netflix below.
+            </p>
 
-          <div className="space-y-4 pt-1">
-            {SEARCH_TERM_GROUPS.map((group) => (
-              <div key={group.label} className="space-y-2">
-                <h3 className="text-xs font-black uppercase tracking-wider text-brand-300">{group.label}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {group.terms.map((term) => (
-                    <Link
-                      key={`${group.label}-${term.phrase}`}
-                      href={term.href}
-                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
-                    >
-                      {term.phrase}
-                    </Link>
-                  ))}
+            <div className="space-y-4 pt-1">
+              {SEARCH_TERM_GROUPS.map((group) => (
+                <div key={group.label} className="space-y-2">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-brand-500 dark:text-brand-300">{group.label}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {group.terms.map((term) => (
+                      <Link
+                        key={`${group.label}-${term.phrase}`}
+                        href={term.href}
+                        className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-slate-900/[0.04] dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10 hover:text-brand-700 dark:hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 hover:-translate-y-0.5 transition-all"
+                      >
+                        {term.phrase}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-            <Link
-              href="/collections"
-              className="inline-flex px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
-            >
-              All collections →
-            </Link>
+              ))}
+              <Link
+                href="/collections"
+                className="inline-flex px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-600 dark:text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
+              >
+                All collections →
+              </Link>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* FAQ — targets the head terms people actually search for and feeds the
           FAQPage schema above so Bing/Google can show rich answers. */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="rounded-3xl border border-white/10 bg-[#14151c] p-6 sm:p-8 space-y-4">
-          <h2 className="text-lg sm:text-2xl font-bold text-white">
-            Frequently asked questions about free movie streaming
-          </h2>
-          <div className="divide-y divide-white/5">
-            {HOME_FAQS.map((faq) => (
-              <details key={faq.q} className="group py-3">
-                <summary className="cursor-pointer list-none flex items-start justify-between gap-3 text-sm font-bold text-white">
-                  <span>{faq.q}</span>
-                  <ChevronRight className="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0 group-open:rotate-90 transition-transform" />
-                </summary>
-                <p className="pt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">{faq.a}</p>
-              </details>
-            ))}
+        <Reveal>
+          <div className="rounded-3xl glass-panel shadow-card-3d p-6 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2">
+              <BadgeCheck className="h-5 w-5 text-cyan-400" />
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
+                Frequently asked questions about free movie streaming
+              </h2>
+            </div>
+            <div className="divide-y divide-slate-900/10 dark:divide-white/5">
+              {HOME_FAQS.map((faq) => (
+                <details key={faq.q} className="group py-3">
+                  <summary className="cursor-pointer list-none flex items-start justify-between gap-3 text-sm font-bold text-slate-900 dark:text-white">
+                    <span>{faq.q}</span>
+                    <ChevronRight className="w-4 h-4 text-brand-500 dark:text-brand-400 mt-0.5 flex-shrink-0 group-open:rotate-90 transition-transform" />
+                  </summary>
+                  <p className="pt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{faq.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
     </div>

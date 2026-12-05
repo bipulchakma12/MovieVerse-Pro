@@ -25,7 +25,8 @@ export const Footer: React.FC = () => {
   const { isAdmin, isAuthenticated } = useAuth();
 
   return (
-    <footer className="mt-auto border-t border-white/5 bg-[#0b0c10] text-slate-400 select-none">
+    <footer className="mt-auto border-t border-white/10 bg-[#07070f]/80 backdrop-blur-xl text-slate-400 select-none relative">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/50 to-transparent" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
           
@@ -33,7 +34,7 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-2 space-y-4">
             <Link href="/" className="inline-block group">
               <span className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:scale-105 transition-transform duration-300 inline-block drop-shadow">
-                MovieVerse<span className="text-brand-500 font-black">Pro</span>
+                MovieVerse<span className="text-gradient font-black">Pro</span>
               </span>
             </Link>
             <p className="text-xs sm:text-sm leading-relaxed max-w-md text-slate-400">

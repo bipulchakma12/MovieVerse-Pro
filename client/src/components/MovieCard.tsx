@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Star, Play, Bookmark, Clock } from 'lucide-react';
+import { TiltCard } from '@/components/TiltCard';
 
 export interface MovieItem {
   _id: string;
@@ -21,7 +22,8 @@ interface MovieCardProps {
 
 export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
   return (
-    <div className="media-card group relative flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border shadow-md">
+    <TiltCard className="h-full" intensity={9}>
+    <div className="media-card group relative flex h-full flex-col rounded-2xl overflow-hidden glass-panel shadow-card-3d">
       
       {/* Poster Image Container */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-slate-900">
@@ -94,5 +96,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
       </div>
 
     </div>
+    </TiltCard>
   );
 };
