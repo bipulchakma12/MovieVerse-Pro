@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/search" },
+  robots: { index: false, follow: true },
   openGraph: { title, description, url: "/search", type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };

@@ -103,20 +103,28 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
     .map((g: any) => (typeof g === 'string' ? g : g?.name))
     .filter(Boolean);
   const ratingAvg = Number(movie.ratingAverage) || 0;
-  const jsonLd = {
+  const ratingCount = Number(movie.ratingCount) || 0;
+  const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Movie',
     name: movie.title,
     description: movie.storyline || movie.overview || `Watch ${movie.title} online in HD on MovieVerse Pro.`,
     image: movieImage,
     url: movieUrl,
-    datePublished: movie.releaseDate || `${movieYear}-01-01`,
+    ...(movie.releaseDate ? { datePublished: movie.releaseDate } : {}),
     genre: movieGenres,
-    aggregateRating: ratingAvg
-      ? { '@type': 'AggregateRating', ratingValue: ratingAvg, bestRating: 10, worstRating: 1, ratingCount: Number(movie.ratingCount) || 1 }
-      : undefined,
+    ...(ratingAvg > 0 && ratingCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: ratingAvg,
+            bestRating: 10,
+            worstRating: 1,
+            ratingCount: ratingCount,
+          },
+        }
+      : {}),
     duration: movieRuntime ? `PT${movieRuntime}M` : undefined,
-    contentRating: 'PG-13',
   };
 
   const genreNames = Array.isArray(movie.genres)
@@ -165,6 +173,9 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
               <img
                 src={movie.posterUrl}
                 alt={movie.title}
+                width={270}
+                height={405}
+                sizes="(max-width: 640px) 200px, (max-width: 1024px) 270px, 200px"
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#00e054] text-black font-black text-xs shadow-md">
