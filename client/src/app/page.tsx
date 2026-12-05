@@ -355,8 +355,8 @@ export default function Home() {
     <div className="relative space-y-10 sm:space-y-16 pb-24 animate-fade-in">
       <JsonLd data={homeFaqJsonLd} />
 
-      {/* Static, crawlable H1 for search engines describing the site. */}
-      <h1 className="text-[20px] sm:text-[24px] font-black text-slate-900 dark:text-white mb-4 leading-tight">
+      {/* Static, crawlable H1 for search engines (visually hidden to preserve design). */}
+      <h1 className="sr-only">
         MovieVerse Pro — Watch New Movies, Free Movies, Movies 2024 &amp; 2025 and TV Shows Online in HD
       </h1>
       
