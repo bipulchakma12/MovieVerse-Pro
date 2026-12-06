@@ -22,7 +22,7 @@ import EzoicAdSlot from '@/components/EzoicAdSlot';
 import JsonLd from '@/components/JsonLd';
 import { TiltCard } from '@/components/TiltCard';
 import { Reveal } from '@/components/Reveal';
-import { HOME_FAQS, SEARCH_TERM_GROUPS } from '@/data/collections';
+import { HOME_FAQS } from '@/data/collections';
 
 /**
  * Royalty-free cinematic clips used as the hero's ambient background.
@@ -774,86 +774,6 @@ export default function Home() {
             );
           })}
         </div>
-      </section>
-
-      {/* Popular searches + crawlable intro copy for search engines */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <Reveal>
-          <div className="rounded-3xl glass-panel shadow-card-3d p-6 sm:p-8 space-y-5">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-brand-400" />
-              <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
-                Watch Movies Online Free — New Releases, Genres &amp; TV Shows
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              MovieVerse Pro is a free movie and TV streaming catalog covering new movies, a movies 2024 full movie,
-              movies in 2025, movies that are out now, classic old movies, and every major genre. Browse free movies,
-              movies for watch, a website for free movies, horror and scary movies, comedies movies, romance in movies,
-              actions movies, animated movies, funny movies and movies zombies, or dive into Tollywood movies,
-              movies hindi new, movies tamil new, new telugu movies and movies full telugu. Every title opens a
-              detail page with a trailer, cast, rating and an HD player.
-            </p>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Looking for a specific title or series? Search for The Odyssey, Heart of the Beast,
-              Spider-Man: Brand New Day, Avengers: Doomsday, Resident Evil, Home Alone, The Hunger Games:
-              The Ballad of Songbirds &amp; Snakes, Mutiny or Obsession. For TV, jump straight to where to watch
-              Game of Thrones free, squid game streaming, or squid game 2 streaming italiano — or browse
-              to watch tv shows and great tv shows on netflix below.
-            </p>
-
-            <div className="space-y-4 pt-1">
-              {SEARCH_TERM_GROUPS.map((group) => (
-                <div key={group.label} className="space-y-2">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-brand-500 dark:text-brand-300">{group.label}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {group.terms.map((term) => (
-                      <Link
-                        key={`${group.label}-${term.phrase}`}
-                        href={term.href}
-                        className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-slate-900/[0.04] dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10 hover:text-brand-700 dark:hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 hover:-translate-y-0.5 transition-all"
-                      >
-                        {term.phrase}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <Link
-                href="/collections"
-                className="inline-flex px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-600 dark:text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
-              >
-                All collections →
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* FAQ — targets the head terms people actually search for and feeds the
-          FAQPage schema above so Bing/Google can show rich answers. */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <Reveal>
-          <div className="rounded-3xl glass-panel shadow-card-3d p-6 sm:p-8 space-y-4">
-            <div className="flex items-center gap-2">
-              <BadgeCheck className="h-5 w-5 text-cyan-400" />
-              <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
-                Frequently asked questions about free movie streaming
-              </h2>
-            </div>
-            <div className="divide-y divide-slate-900/10 dark:divide-white/5">
-              {HOME_FAQS.map((faq) => (
-                <details key={faq.q} className="group py-3">
-                  <summary className="cursor-pointer list-none flex items-start justify-between gap-3 text-sm font-bold text-slate-900 dark:text-white">
-                    <span>{faq.q}</span>
-                    <ChevronRight className="w-4 h-4 text-brand-500 dark:text-brand-400 mt-0.5 flex-shrink-0 group-open:rotate-90 transition-transform" />
-                  </summary>
-                  <p className="pt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{faq.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </Reveal>
       </section>
 
     </div>
