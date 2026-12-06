@@ -1,28 +1,19 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  Star, Clock, Calendar, Bookmark, Heart, Send,
-  MessageSquare, Play, CheckCircle2
-} from 'lucide-react';
+import { Star, Clock, Calendar, Bookmark, Heart, Play } from 'lucide-react';
 import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWatchLater } from '@/utils/userLists';
-import { getLocalReviews, saveLocalReview, ReviewItem } from '@/utils/reviews';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import { genreCollectionHref, MOVIE_DETAIL_LINKS } from '@/data/collectionLinks';
+import { genreCollectionHref } from '@/data/collectionLinks';
 
 export default function MovieDetailsPage({ movie, params }: { movie: any; params: { id: string } }) {
-  const [userRating, setUserRating] = useState(0);
-  const [commentText, setCommentText] = useState('');
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
-  const [reviewSuccess, setReviewSuccess] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isWatchLater, setIsWatchLater] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
   const [wlLoading, setWlLoading] = useState(false);
 
   useEffect(() => {
-    fetchMovieReviews();
     if (movie) checkUserLists(movie);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
@@ -70,28 +61,6 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
     });
     setIsWatchLater(newState);
     setTimeout(() => setWlLoading(false), 200);
-  };
-
-  const fetchMovieReviews = () => {
-    const list = getLocalReviews(String(params.id));
-    setReviews(list);
-  };
-
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentText.trim() || !movie) return;
-
-    const newRev = saveLocalReview(
-      String(movie._id || movie.tmdbId || params.id),
-      commentText,
-      userRating || 9
-    );
-
-    setReviews((prev) => [newRev, ...prev.filter((r) => r._id !== newRev._id)]);
-    setCommentText('');
-    setUserRating(0);
-    setReviewSuccess(true);
-    setTimeout(() => setReviewSuccess(false), 3500);
   };
 
   const canonicalSlug = movie.slug || params.id;
@@ -293,125 +262,6 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
               </div>
             </div>
 
-          </div>
-        </div>
-      </section>
-
-      {/* Contextual internal links to SEO collections */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-5 sm:p-6">
-          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-            Explore more movies
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {MOVIE_DETAIL_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 hover:text-brand-600 dark:hover:text-white hover:border-brand-500/40 transition-all"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {genreNames.filter(Boolean).slice(0, 4).map((g: string) => {
-              const href = genreCollectionHref(g);
-              if (!href) return null;
-              return (
-                <Link
-                  key={`genre-${g}`}
-                  href={href}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-brand-600 dark:text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:bg-brand-600 hover:text-white transition-all"
-                >
-                  {g} Movies
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* User Reviews & Comment Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-6">
-        <div className="p-6 rounded-2xl bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border shadow-md space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-brand-500" /> Reviews & Ratings ({reviews.length})
-            </h3>
-            <span className="text-xs text-slate-500">Instant Comment Sync</span>
-          </div>
-
-          {/* Success Banner */}
-          {reviewSuccess && (
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 text-xs font-bold rounded-xl flex items-center gap-2 animate-fade-in">
-              <CheckCircle2 className="w-4 h-4" /> Your review and rating have been posted instantly!
-            </div>
-          )}
-
-          {/* Add Review Form */}
-          <form onSubmit={handleReviewSubmit} className="space-y-4">
-            <div>
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-2">
-                Your Rating (1 to 10 Stars):
-              </label>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setUserRating(star)}
-                    className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${
-                      userRating >= star
-                        ? 'bg-amber-500 text-black font-black shadow-md'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Star className="w-3.5 h-3.5 fill-current" />
-                    <span>{star}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <textarea
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder="Write your thoughts or review about this movie..."
-                rows={3}
-                className="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-slate-400"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-all shadow-md active:scale-95 flex items-center gap-2"
-            >
-              <Send className="w-3.5 h-3.5" /> Submit Review
-            </button>
-          </form>
-
-          {/* Reviews List */}
-          <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-            {reviews.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-6">
-                Be the first to review and rate {movie.title}!
-              </p>
-            ) : (
-              reviews.map((rev) => (
-                <div
-                  key={rev._id}
-                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{rev.user?.name || 'Movie Fan'}</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[11px] font-bold flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-current" /> {rev.rating}/10
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">{rev.comment}</p>
-                </div>
-              ))
-            )}
           </div>
         </div>
       </section>
