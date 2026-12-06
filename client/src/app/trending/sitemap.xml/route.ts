@@ -1,5 +1,6 @@
 import { buildUrlSet, fetchTmdbItems, mediaSlug, SITE_URL, xmlResponse, type SitemapUrl } from '@/utils/sitemap';
 
+export const dynamic = 'force-static';
 export const revalidate = 3600;
 
 export async function GET() {

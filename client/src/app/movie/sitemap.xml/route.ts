@@ -1,9 +1,10 @@
 import { buildUrlSet, fetchTmdbItems, mediaSlug, SITE_URL, xmlResponse, type SitemapUrl } from '@/utils/sitemap';
 
+export const dynamic = 'force-static';
 export const revalidate = 86400;
 
 export async function GET() {
-  const items = await fetchTmdbItems('/discover/movie', 20, {
+  const items = await fetchTmdbItems('/discover/movie', 5, {
     sort_by: 'popularity.desc',
     'vote_count.gte': '50',
   });
