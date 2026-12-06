@@ -8,7 +8,6 @@ import {
   Sparkles,
   Clapperboard,
   Tv,
-  Star,
   Compass,
   User,
   Bookmark,
@@ -19,7 +18,6 @@ import {
   FileText
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { FOOTER_SEARCHES } from '@/data/collections';
 
 export const Footer: React.FC = () => {
   const { isAdmin, isAuthenticated } = useAuth();
@@ -155,31 +153,6 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-        </div>
-
-        {/* Popular searches — site-wide internal links for crawlers and users */}
-        <div className="mt-10 pt-8 border-t border-white/5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-brand-500" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-white">Popular Searches</h4>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {FOOTER_SEARCHES.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-400 bg-white/[0.03] border border-white/10 hover:text-white hover:border-brand-500/40 hover:bg-brand-500/10 transition-all"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              href="/collections"
-              className="px-3 py-1.5 rounded-full text-[11px] font-bold text-brand-300 bg-brand-500/10 border border-brand-500/30 hover:text-white hover:bg-brand-600 transition-all"
-            >
-              All collections →
-            </Link>
-          </div>
         </div>
 
         {/* Bottom Bar */}
