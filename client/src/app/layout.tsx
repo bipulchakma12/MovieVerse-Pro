@@ -176,6 +176,8 @@ export default function RootLayout({
 
         {/* Google Search Console Verification — Hardcoded for 100% detection */}
         <meta name="google-site-verification" content="MH1Osikqntad8Po7T5cLX2qqGlwwi7gT3i02s8YRGHc" />
+        {/* Pinterest Domain Verification */}
+        <meta name="p:domain_verify" content="391d21944986db56f9379fdb24aba730" />
         {/* Favicons are declared through metadata.icons above (PNG 48–512 + favicon.ico) */}
 
         {/* Structured Data (JSON-LD) — site name + logo for Google search results */}
