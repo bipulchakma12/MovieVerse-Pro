@@ -8,6 +8,8 @@ export interface CollectionItem {
   posterUrl: string;
   year: string;
   rating: string;
+  vote_average?: number;
+  vote_count?: number;
   overview: string;
   type: 'movie' | 'tv';
 }
@@ -108,6 +110,8 @@ export async function fetchCollectionItems(
           typeof item?.vote_average === 'number' && item.vote_average > 0
             ? item.vote_average.toFixed(1)
             : '',
+        vote_average: typeof item?.vote_average === 'number' ? item.vote_average : undefined,
+        vote_count: typeof item?.vote_count === 'number' ? item.vote_count : undefined,
         overview: item?.overview || '',
         type,
       });

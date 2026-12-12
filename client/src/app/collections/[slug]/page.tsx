@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     return { title: 'Collection not found — MovieVerse Pro' };
   }
 
-  const canonical = `/collections/${collection.slug}`;
+  const canonical = `${SITE_URL}/collections/${collection.slug}`;
   const image = `${SITE_URL}/icon-512.png`;
   // Merge the literal search phrases with the curated keyword list so the
   // page is explicitly associated with the queries people actually type.
@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: collection.description,
     keywords,
     alternates: { canonical, ...languages },
+    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
     openGraph: {
       title: collection.title,
       description: collection.description,
@@ -58,9 +59,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       card: 'summary_large_image',
       title: collection.title,
       description: collection.description,
-      images: [image],
+      images: [{ url: image, alt: collection.heading }],
     },
-    robots: { index: true, follow: true },
   };
 }
 
@@ -87,12 +87,30 @@ function buildStructuredData(collection: SeoCollection, items: Awaited<ReturnTyp
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: items.length,
-        itemListElement: items.map((item, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: item.title,
-          url: `${SITE_URL}${item.href}`,
-        })),
+        itemListElement: items.map((item, index) => {
+          const itemType = item.type === 'tv' ? 'TVSeries' : 'Movie';
+          const itemEntity: Record<string, unknown> = {
+            '@type': itemType,
+            name: item.title,
+            image: item.posterUrl,
+            ...(item.year ? { datePublished: item.year } : {}),
+          };
+          if (item.vote_average != null && item.vote_average > 0 && item.vote_count != null && item.vote_count > 0) {
+            itemEntity.aggregateRating = {
+              '@type': 'AggregateRating',
+              ratingValue: String(item.vote_average),
+              bestRating: '10',
+              ratingCount: item.vote_count,
+            };
+          }
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.title,
+            url: `${SITE_URL}${item.href}`,
+            item: itemEntity,
+          };
+        }),
       },
     },
     {
@@ -124,7 +142,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const relatedSearches = [...relatedTerms, ...moreTerms].slice(0, 16);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-24 pb-16 space-y-8 sm:space-y-10 animate-fade-in">
+    <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-24 pb-16 space-y-8 sm:space-y-10 animate-fade-in">
       {buildStructuredData(collection, items).map((data, index) => (
         <JsonLd key={index} data={data as Record<string, unknown>} />
       ))}
@@ -234,22 +252,25 @@ export default async function CollectionPage({ params }: { params: Params }) {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
-            {items.map((item) => (
-              <Link
-                key={`${item.type}-${item.id}`}
-                href={item.href}
-                aria-label={`Watch ${item.title}`}
-                className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md"
-              >
+            {items.map((item, itemIndex) => (
+              <article key={`${item.type}-${item.id}`}>
+                <Link
+                  key={`${item.type}-${item.id}`}
+                  href={item.href}
+                  title={`Watch ${item.title}${item.year ? ` (${item.year})` : ''} HD Movie Online`}
+                  aria-label={`Watch ${item.title}${item.year ? ` (${item.year})` : ''} HD Movie Online`}
+                  className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md"
+                >
                 <div className="relative aspect-[2/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-900">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.posterUrl}
-                    alt={`${item.title} poster`}
+                    alt={`${item.title} (${item.year || ''}) Official Poster`}
                     width={342}
                     height={513}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                    loading="lazy"
+                    loading={itemIndex < 6 ? 'eager' : 'lazy'}
+                    fetchPriority={itemIndex < 6 ? 'high' : 'low'}
                     decoding="async"
                   />
 
@@ -286,6 +307,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
                   </div>
                 </div>
               </Link>
+            </article>
             ))}
           </div>
         )}
@@ -360,6 +382,6 @@ export default async function CollectionPage({ params }: { params: Params }) {
           </div>
         </section>
       )}
-    </div>
+    </main>
   );
 }
