@@ -41,6 +41,19 @@ const homeFaqJsonLd = {
   })),
 };
 
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'MovieVerse Pro',
+  url: 'https://www.movieversepro.xyz/',
+  description: 'Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 & 2025, trending series, and top-rated films.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://www.movieversepro.xyz/search?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
 interface MediaItem {
   _id: string;
   tmdbId?: string;
@@ -344,6 +357,42 @@ export default function Home() {
     }
   };
 
+  // SEO: Set page title, meta description, Open Graph, and canonical URL on mount.
+  // This page is a Client Component ('use client'), so Next.js Metadata API is not
+  // available here; we apply meta tags via the DOM after hydration.
+  useEffect(() => {
+    const title = 'MovieVerse Pro — Watch Movies Online Free HD 2024 & 2025';
+    const description =
+      'Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 & 2025, trending series, and top-rated films.';
+    const siteUrl = 'https://www.movieversepro.xyz/';
+
+    document.title = title;
+
+    const upsertMeta = (nameOrProp: string, content: string, attr = 'name') => {
+      let el = document.querySelector(`meta[${attr}="${nameOrProp}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, nameOrProp);
+        document.head.appendChild(el);
+      }
+      el.content = content;
+    };
+
+    upsertMeta('description', description);
+    upsertMeta('og:title', title, 'property');
+    upsertMeta('og:description', description, 'property');
+    upsertMeta('og:type', 'website', 'property');
+    upsertMeta('og:url', siteUrl, 'property');
+
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = siteUrl;
+  }, []);
+
   const displayedMedia =
     activeTab === 'all'
       ? allMedia
@@ -354,11 +403,17 @@ export default function Home() {
   return (
     <div className="relative space-y-10 sm:space-y-16 pb-24 animate-fade-in">
       <JsonLd data={homeFaqJsonLd} />
+      <JsonLd data={websiteJsonLd} />
 
       {/* Static, crawlable H1 for search engines (visually hidden to preserve design). */}
       <h1 className="sr-only">
         MovieVerse Pro — Watch New Movies, Free Movies, Movies 2024 &amp; 2025 and TV Shows Online in HD
       </h1>
+
+      {/* Visually-hidden keyword-rich introductory copy for SEO (first ~100 words). Zero visual impact. */}
+      <p className="sr-only">
+        Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 &amp; 2025, trending series, and top-rated films. Discover Hollywood, Bollywood, and regional cinema with fast streaming, subtitles, and no sign-up required.
+      </p>
       
       {/* Cinematic 3D Hero */}
       {currentHero && (

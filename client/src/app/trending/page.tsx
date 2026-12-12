@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Film, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MovieItem } from '@/components/MovieCard';
+import JsonLd from '@/components/JsonLd';
 
 export default function MoviesPage() {
   const [movies, setMovies] = useState<MovieItem[]>([]);
@@ -73,12 +74,67 @@ export default function MoviesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6 sm:space-y-8 animate-fade-in select-none">
-      
+      {/* Dynamic Rich Structured Data — CollectionPage + ItemList + Movie + BreadcrumbList */}
+      {movies.length > 0 && (
+        <>
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': ['CollectionPage', 'ItemList'],
+              name: 'Trending Movies 2026',
+              url: 'https://www.movieversepro.xyz/trending',
+              numberOfItems: movies.length,
+              itemListElement: movies.slice(0, 20).map((movie, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                url: `https://www.movieversepro.xyz/movie/${movie.slug || movie._id}`,
+                item: {
+                  '@type': 'Movie',
+                  name: movie.title,
+                  image: movie.posterUrl,
+                  datePublished: String(movie.releaseYear || 2024),
+                  ...(movie.ratingAverage > 0
+                    ? {
+                        aggregateRating: {
+                          '@type': 'AggregateRating',
+                          ratingValue: String(movie.ratingAverage),
+                          bestRating: '10',
+                          ratingCount: 0,
+                        },
+                      }
+                    : {}),
+                },
+              })),
+            }}
+          />
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Home',
+                  item: 'https://www.movieversepro.xyz/',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'Trending Movies',
+                  item: 'https://www.movieversepro.xyz/trending',
+                },
+              ],
+            }}
+          />
+        </>
+      )}
+
       {/* Title Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
-            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Movies
+            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Trending Movies 2026
           </h1>
         </div>
 
@@ -96,6 +152,11 @@ export default function MoviesPage() {
           </div>
         </div>
       </div>
+
+      {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}
+      <p className="mt-4 sm:mt-6 text-sm sm:text-base text-slate-300 dark:text-slate-400 max-w-2xl">
+        Discover the top trending movies 2026 in HD on MovieVerse Pro. Our collection of popular HD movies is updated daily with the latest viral hits and box-office sensations.
+      </p>
 
       {/* Genre Pills with Left-to-Right Background Sweep Animation */}
       <div className="flex items-center gap-2.5 overflow-x-auto pb-3 scrollbar-none">
@@ -127,43 +188,48 @@ export default function MoviesPage() {
       </div>
 
       {/* Movie Grid */}
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-28 select-none animate-fade-in">
-          <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
-            {/* Outer glowing pulsing ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-rose-500/30 animate-ping opacity-60" />
-            
-            {/* Main fast rotating gradient ring */}
-            <div className="absolute inset-0 rounded-full border-3 sm:border-4 border-t-rose-500 border-r-pink-500 border-b-transparent border-l-transparent animate-spin duration-700 shadow-lg shadow-rose-500/30" />
-            
-            {/* Inner counter-rotating neon ring */}
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 sm:border-3 border-r-amber-400 border-b-rose-400 border-t-transparent border-l-transparent animate-spin duration-500" />
-            
-            {/* Center glowing Film Icon */}
-            <div className="absolute flex items-center justify-center text-rose-500 animate-pulse">
-              <Film className="w-5 h-5 sm:w-6 sm:h-6" />
+      <main>
+        <section aria-label="Trending Movies List">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-28 select-none animate-fade-in">
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+                {/* Outer glowing pulsing ring */}
+                <div className="absolute inset-0 rounded-full border-2 border-rose-500/30 animate-ping opacity-60" />
+                
+                {/* Main fast rotating gradient ring */}
+                <div className="absolute inset-0 rounded-full border-3 sm:border-4 border-t-rose-500 border-r-pink-500 border-b-transparent border-l-transparent animate-spin duration-700 shadow-lg shadow-rose-500/30" />
+                
+                {/* Inner counter-rotating neon ring */}
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 sm:border-3 border-r-amber-400 border-b-rose-400 border-t-transparent border-l-transparent animate-spin duration-500" />
+                
+                {/* Center glowing Film Icon */}
+                <div className="absolute flex items-center justify-center text-rose-500 animate-pulse">
+                  <Film className="w-5 h-5 sm:w-6 sm:h-6" />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
-          {movies.map((movie) => {
-            return (
-              <Link
-                key={movie._id || movie.slug}
-                href={`/movie/${movie.slug || movie._id}`}
-                className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300"
-              >
-                <div className="relative aspect-[2/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-900">
-                  <img
-                    src={movie.posterUrl ? movie.posterUrl.replace('/original/', '/w342/') : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=342&q=80'}
-                    alt={`${movie.title} poster`}
-                    width={342}
-                    height={513}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                    loading="lazy"
-                    decoding="async"
-                  />
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
+              {movies.map((movie, index) => {
+                return (
+                  <article key={movie._id || movie.slug}>
+                    <Link
+                      href={`/movie/${movie.slug || movie._id}`}
+                      title={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
+                      aria-label={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
+                      className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300"
+                    >
+                      <div className="relative aspect-[2/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-900">
+                        <img
+                          src={movie.posterUrl ? movie.posterUrl.replace('/original/', '/w342/') : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=342&q=80'}
+                          alt={`${movie.title} (${movie.releaseYear || 2024}) Official Movie Poster`}
+                          width={342}
+                          height={513}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                          loading={index < 6 ? 'eager' : 'lazy'}
+                          fetchPriority={index < 6 ? 'high' : 'low'}
+                          decoding="async"
+                        />
 
                   {/* Movie Type Badge */}
                   <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider bg-rose-600/90 backdrop-blur-md flex items-center gap-1 shadow-md">
@@ -196,10 +262,13 @@ export default function MoviesPage() {
                   </div>
                 </div>
               </Link>
+            </article>
             );
           })}
         </div>
       )}
+      </section>
+      </main>
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
