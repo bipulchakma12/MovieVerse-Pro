@@ -84,27 +84,30 @@ export default function MoviesPage() {
               name: 'Trending Movies 2026',
               url: 'https://www.movieversepro.xyz/trending',
               numberOfItems: movies.length,
-              itemListElement: movies.slice(0, 20).map((movie, idx) => ({
-                '@type': 'ListItem',
-                position: idx + 1,
-                url: `https://www.movieversepro.xyz/movie/${movie.slug || movie._id}`,
-                item: {
-                  '@type': 'Movie',
-                  name: movie.title,
-                  image: movie.posterUrl,
-                  datePublished: String(movie.releaseYear || 2024),
-                  ...(movie.ratingAverage > 0
-                    ? {
-                        aggregateRating: {
-                          '@type': 'AggregateRating',
-                          ratingValue: String(movie.ratingAverage),
-                          bestRating: '10',
-                          ratingCount: 0,
-                        },
-                      }
-                    : {}),
-                },
-              })),
+              itemListElement: movies.slice(0, 20).map((movie, idx) => {
+                const { vote_average: va, vote_count: vc } = movie;
+                return {
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  url: `https://www.movieversepro.xyz/movie/${movie.slug || movie._id}`,
+                  item: {
+                    '@type': 'Movie',
+                    name: movie.title,
+                    image: movie.posterUrl,
+                    datePublished: String(movie.releaseYear || 2024),
+                    ...(va != null && va > 0 && vc != null && vc > 0
+                      ? {
+                          aggregateRating: {
+                            '@type': 'AggregateRating',
+                            ratingValue: String(va),
+                            bestRating: '10',
+                            ratingCount: vc,
+                          },
+                        }
+                      : {}),
+                  },
+                };
+              }),
             }}
           />
           <JsonLd

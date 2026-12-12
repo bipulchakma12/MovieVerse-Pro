@@ -13,6 +13,8 @@ export interface MovieItem {
   releaseYear: number;
   runtimeMinutes: number;
   ratingAverage: number;
+  vote_average?: number;
+  vote_count?: number;
   genres?: { name: string; slug: string }[];
 }
 
