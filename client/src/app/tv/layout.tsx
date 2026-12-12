@@ -1,15 +1,35 @@
 import type { Metadata } from "next";
 
-const title = "TV Shows — Stream Popular Series in HD | MovieVerse Pro";
-const description =
-  "Browse trending TV shows on MovieVerse Pro. Stream popular series, new seasons and full episodes in HD, free and without sign-up.";
+const tvTitle = "TV Shows 2026 — Watch Popular Series Online HD | MovieVerse Pro";
+const tvDescription =
+  "Stream and discover popular TV shows and trending web series of 2026 in HD on MovieVerse Pro. Updated daily with top-rated episodes, dramas, and viral series.";
+const tvUrl = "https://www.movieversepro.xyz/tv";
 
 export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/tv" },
-  openGraph: { title, description, url: "/tv", type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  title: tvTitle,
+  description: tvDescription,
+  keywords: [
+    "watch TV shows online",
+    "popular TV series 2026",
+    "trending TV shows",
+    "HD web series online",
+    "best TV series 2026",
+    "stream TV episodes free",
+  ],
+  alternates: { canonical: tvUrl },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  openGraph: {
+    type: "website",
+    url: tvUrl,
+    siteName: "MovieVerse Pro",
+    title: tvTitle,
+    description: tvDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: tvTitle,
+    description: tvDescription,
+  },
 };
 
 export default function TvLayout({ children }: { children: React.ReactNode }) {

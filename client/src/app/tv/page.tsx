@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Tv, Search, Filter, Star, Calendar, Layers, Loader2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import JsonLd from '@/components/JsonLd';
+import { SITE_URL } from '@/utils/sitemap';
 
 interface TvShowItem {
   _id: string;
@@ -12,6 +14,8 @@ interface TvShowItem {
   posterUrl: string;
   bannerUrl?: string;
   ratingAverage: number;
+  vote_average?: number;
+  vote_count?: number;
   firstAirYear: number;
   numberOfSeasons?: number;
   storyline?: string;
@@ -85,13 +89,71 @@ export default function TvShowsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-8 animate-fade-in">
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-8 animate-fade-in">
+      {/* Dynamic Rich Structured Data — CollectionPage + ItemList + TVSeries + BreadcrumbList */}
+      {tvShows.length > 0 && (
+        <>
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': ['CollectionPage', 'ItemList'],
+              name: 'Popular TV Shows & Web Series 2026',
+              url: 'https://www.movieversepro.xyz/tv',
+              numberOfItems: tvShows.length,
+              itemListElement: tvShows.slice(0, 20).map((show, idx) => {
+                const showName = show.name;
+                const firstAirYear = show.firstAirYear || 2024;
+                const itemEntity: Record<string, unknown> = {
+                  '@type': 'TVSeries',
+                  name: showName,
+                  ...(show.posterUrl ? { image: show.posterUrl } : {}),
+                  ...(show.firstAirYear ? { datePublished: String(show.firstAirYear) } : {}),
+                };
+                if (show.vote_average != null && show.vote_average > 0 && show.vote_count != null && show.vote_count > 0) {
+                  itemEntity.aggregateRating = {
+                    '@type': 'AggregateRating',
+                    ratingValue: String(show.vote_average),
+                    bestRating: '10',
+                    ratingCount: show.vote_count,
+                  };
+                }
+                return {
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  url: `https://www.movieversepro.xyz/tv/${show.slug || show._id}`,
+                  item: itemEntity,
+                };
+              }),
+            }}
+          />
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Home',
+                  item: 'https://www.movieversepro.xyz/',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'TV Shows',
+                  item: 'https://www.movieversepro.xyz/tv',
+                },
+              ],
+            }}
+          />
+        </>
+      )}
 
       {/* Page Title */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 dark:border-dark-border pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Tv className="w-7 h-7 sm:w-8 sm:h-8 text-sky-500" /> TV Shows
+            <Tv className="w-7 h-7 sm:w-8 sm:h-8 text-sky-500" /> TV Shows & Web Series 2026
           </h1>
         </div>
 
@@ -109,6 +171,11 @@ export default function TvShowsPage() {
           </div>
         </div>
       </div>
+
+      {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}
+      <p className="mt-4 sm:mt-6 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+        Watch TV shows online in HD on MovieVerse Pro. Stream popular series 2026 and HD web series updated daily with top-rated episodes and trending dramas.
+      </p>
 
       {/* Genre Pills with Left-to-Right Background Sweep Animation */}
       <div className="flex items-center gap-2.5 overflow-x-auto pb-3 scrollbar-none">
@@ -159,20 +226,24 @@ export default function TvShowsPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {tvShows.map((show) => (
-            <Link
-              key={show._id}
-              href={`/tv/${show.slug || show._id}`}
-              className="group flex flex-col space-y-3"
-            >
+        <section aria-label="TV Shows List">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            {tvShows.map((show, showIndex) => (
+              <article key={show._id}>
+                <Link
+                  href={`/tv/${show.slug || show._id}`}
+                  title={`Watch ${show.name} (${show.firstAirYear || 2024}) TV Series Online HD`}
+                  aria-label={`Watch ${show.name} (${show.firstAirYear || 2024}) TV Series Online HD`}
+                  className="group flex flex-col space-y-3"
+                >
               <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-dark-border shadow-md group-hover:border-sky-500 transition-all duration-300">
                 <img
                   src={show.posterUrl ? show.posterUrl.replace('/original/', '/w342/') : 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=342&q=80'}
-                  alt={`${show.name} poster`}
+                  alt={`${show.name} (${show.firstAirYear || 2024}) Official TV Series Poster`}
                   width={342}
                   height={513}
-                  loading="lazy"
+                  loading={showIndex < 6 ? 'eager' : 'lazy'}
+                  fetchPriority={showIndex < 6 ? 'high' : 'low'}
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -200,8 +271,10 @@ export default function TvShowsPage() {
                 </div>
               </div>
             </Link>
+            </article>
           ))}
         </div>
+      </section>
       )}
 
       {/* Pagination Controls */}
@@ -235,6 +308,6 @@ export default function TvShowsPage() {
         </div>
       )}
 
-    </div>
+    </main>
   );
 }
