@@ -73,15 +73,36 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
     .filter(Boolean);
   const ratingAvg = Number(movie.ratingAverage) || 0;
   const ratingCount = Number(movie.ratingCount) || 0;
+  const credits = (movie as any).credits || {};
+  const directors = Array.isArray(credits.crew)
+    ? credits.crew
+        .filter((c: any) => c.job === 'Director')
+        .map((c: any) => c.name)
+        .filter(Boolean)
+    : [];
+  const cast = Array.isArray(credits.cast)
+    ? credits.cast.slice(0, 5).map((c: any) => c.name).filter(Boolean)
+    : [];
+
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Movie',
     name: movie.title,
     description: movie.storyline || movie.overview || `Watch ${movie.title} online in HD on MovieVerse Pro.`,
-    image: movieImage,
+    image: [movie.posterUrl, movie.bannerUrl].filter(Boolean),
     url: movieUrl,
     ...(movie.releaseDate ? { datePublished: movie.releaseDate } : {}),
     genre: movieGenres,
+    ...(directors.length > 0
+      ? {
+          director: directors.map((name: string) => ({ '@type': 'Person', name })),
+        }
+      : {}),
+    ...(cast.length > 0
+      ? {
+          actor: cast.map((name: string) => ({ '@type': 'Person', name })),
+        }
+      : {}),
     ...(ratingAvg > 0 && ratingCount > 0
       ? {
           aggregateRating: {
@@ -93,7 +114,7 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
           },
         }
       : {}),
-    duration: movieRuntime ? `PT${movieRuntime}M` : undefined,
+    ...(movieRuntime > 0 ? { duration: `PT${movieRuntime}M` } : {}),
   };
 
   const genreNames = Array.isArray(movie.genres)
@@ -111,7 +132,8 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
   };
 
   return (
-    <div className="pb-20 space-y-12 animate-fade-in">
+    <main>
+      <article className="pb-20 space-y-12 animate-fade-in">
       {/* SEO: structured data for this movie page (canonical is set in generateMetadata) */}
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
@@ -124,7 +146,9 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
         <div className="absolute inset-0 z-0">
           <img
             src={movie.bannerUrl || movie.posterUrl}
-            alt={movie.title}
+            alt={`${movie.title} (${movieYear}) Scene Backdrop`}
+            width={1280}
+            height={720}
             className="w-full h-full object-cover object-center opacity-70 scale-105"
           />
           {/* Gradients */}
@@ -141,11 +165,13 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
             <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-900 shadow-2xl border-2 border-white/10 ring-1 ring-white/20">
               <img
                 src={movie.posterUrl}
-                alt={movie.title}
+                alt={`${movie.title} (${movieYear}) Movie Poster`}
                 width={270}
                 height={405}
                 sizes="(max-width: 640px) 200px, (max-width: 1024px) 270px, 200px"
                 className="w-full h-full object-cover"
+                loading="eager"
+                fetchPriority="high"
               />
               <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#00e054] text-black font-black text-xs shadow-md">
                 HD
@@ -196,6 +222,8 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 href={`/watch/movie/${params.id}`}
+                title={`Watch ${movie.title} (${movieYear}) Full Movie Online HD`}
+                aria-label={`Watch ${movie.title} (${movieYear}) Full Movie Online HD`}
                 className="px-8 py-3.5 rounded-full bg-[#ffd233] hover:bg-[#ffca1a] text-black font-black text-sm sm:text-base flex items-center gap-2.5 shadow-xl shadow-[#ffd233]/20 hover:scale-105 active:scale-95 transition-all"
               >
                 <Play className="w-5 h-5 fill-current" /> Watch Now
@@ -246,6 +274,8 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
                     <Link
                       key={g}
                       href={href}
+                      title={`Browse ${g} movies`}
+                      aria-label={`Browse ${g} movies`}
                       className="px-3 py-1 rounded-xl text-xs font-semibold bg-white/10 border border-white/10 text-slate-200 hover:text-white hover:border-brand-500/50 hover:bg-brand-500/20 transition-all"
                     >
                       {g}
@@ -266,6 +296,7 @@ export default function MovieDetailsPage({ movie, params }: { movie: any; params
         </div>
       </section>
 
-    </div>
+      </article>
+    </main>
   );
 }

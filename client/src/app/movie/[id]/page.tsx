@@ -18,8 +18,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     const movie = await resolveMovieDetail(String(id));
     if (!movie) return { title: 'Movie not found — MovieVerse Pro' };
 
-    const title = `Watch ${movie.title}${movie.releaseYear ? ` (${movie.releaseYear})` : ''} Online in HD — MovieVerse Pro`;
-    const description = movie.storyline || movie.overview || `Watch ${movie.title} online in HD quality on MovieVerse Pro.`;
+    const releaseYear = movie.releaseYear || 2024;
+    const title = `Watch ${movie.title} (${releaseYear}) Full Movie Online HD | MovieVerse Pro`;
+    const shortOverview = (movie.storyline || movie.overview || '').slice(0, 140);
+    const description = shortOverview
+      ? `Watch ${movie.title} (${releaseYear}) in HD on MovieVerse Pro. ${shortOverview}`
+      : `Watch ${movie.title} (${releaseYear}) in HD on MovieVerse Pro.`;
     const poster = movie.bannerUrl || movie.posterUrl;
     const canonicalSlug = movie.slug || String(id);
     const canonicalUrl = `https://www.movieversepro.xyz/movie/${canonicalSlug}`;
@@ -31,19 +35,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       alternates: {
         canonical: canonicalUrl,
       },
-      robots: { index: true, follow: true },
+      robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
       openGraph: {
         title,
         description,
         type: 'video.movie',
         url: canonicalUrl,
-        images: poster ? [{ url: poster, width: 1280, height: 720, alt: movie.title }] : undefined,
+        siteName: 'MovieVerse Pro',
+        images: poster
+          ? [{ url: poster, width: 1280, height: 720, alt: `${movie.title} (${releaseYear}) Movie Poster` }]
+          : undefined,
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description,
-        images: poster ? [poster] : undefined,
+        images: poster ? [{ url: poster, alt: `${movie.title} (${releaseYear}) Movie Poster` }] : undefined,
       },
     };
   } catch {
