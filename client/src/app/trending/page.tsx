@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Film, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Film, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MovieItem } from '@/components/MovieCard';
 import JsonLd from '@/components/JsonLd';
 
@@ -10,7 +10,6 @@ export default function MoviesPage() {
   const [movies, setMovies] = useState<MovieItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedGenre, setSelectedGenre] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -20,7 +19,7 @@ export default function MoviesPage() {
   useEffect(() => {
     setCurrentPage(1);
     fetchMovies(1);
-  }, [selectedGenre, searchTerm]);
+  }, [selectedGenre]);
 
   const fetchMovies = async (pageNum = currentPage) => {
     try {
@@ -28,7 +27,6 @@ export default function MoviesPage() {
       const { fetchTMDBPopularMovies } = await import('@/utils/tmdbClient');
       
       const queryParams = new URLSearchParams();
-      if (searchTerm) queryParams.append('search', searchTerm);
       if (selectedGenre !== 'all') queryParams.append('genre', selectedGenre.toLowerCase());
       queryParams.append('page', pageNum.toString());
       queryParams.append('limit', '100');
@@ -141,19 +139,6 @@ export default function MoviesPage() {
           </h1>
         </div>
 
-        {/* Filter Search Bar */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <input
-              type="text"
-              placeholder="Search movies..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-full bg-black/60 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-          </div>
-        </div>
       </div>
 
       {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Tv, Search, Filter, Star, Calendar, Layers, Loader2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { Tv, Filter, Star, Calendar, Layers, Loader2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { SITE_URL } from '@/utils/sitemap';
 
@@ -26,7 +26,6 @@ export default function TvShowsPage() {
   const [tvShows, setTvShows] = useState<TvShowItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedGenre, setSelectedGenre] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -36,7 +35,7 @@ export default function TvShowsPage() {
   useEffect(() => {
     setCurrentPage(1);
     fetchTvShows(1);
-  }, [selectedGenre, searchTerm]);
+  }, [selectedGenre]);
 
   const fetchTvShows = async (pageNum = currentPage) => {
     try {
@@ -44,7 +43,6 @@ export default function TvShowsPage() {
       const { fetchTMDBPopularTvShows } = await import('@/utils/tmdbClient');
       
       const queryParams = new URLSearchParams();
-      if (searchTerm) queryParams.append('search', searchTerm);
       if (selectedGenre !== 'all') queryParams.append('genre', selectedGenre.toLowerCase());
       queryParams.append('page', pageNum.toString());
       queryParams.append('limit', '100');
@@ -157,19 +155,6 @@ export default function TvShowsPage() {
           </h1>
         </div>
 
-        {/* Search Bar */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <input
-              type="text"
-              placeholder="Search any TV series or TMDB ID..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
-          </div>
-        </div>
       </div>
 
       {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}
