@@ -70,6 +70,9 @@ export const metadata: Metadata = {
     title: "MovieVersePro: Movie Ratings, Cast & Where to Watch (2026-2027)",
     description: "Discover 2026-2027 movies and TV shows: ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Find streaming, rent and buy options on MovieVersePro.",
   },
+  other: {
+    monetag: "d2d673097fae482b39b5d05c7c8ddd3f",
+  },
   icons: {
     // Google Search only shows favicons that are square raster images >= 48x48
     // (SVG and 32x32 icons are ignored), so the PNG/ICO set is listed first.
