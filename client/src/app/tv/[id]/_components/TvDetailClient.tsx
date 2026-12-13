@@ -9,18 +9,15 @@ import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWa
 import { getLocalReviews, saveLocalReview, ReviewItem } from '@/utils/reviews';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import WhereToWatchPanel, { type ProvidersByCountry } from '@/components/WhereToWatchPanel';
 import { genreCollectionHref, TV_DETAIL_LINKS } from '@/data/collectionLinks';
 import { buildMediaHeading } from '@/utils/programmaticSeo';
 
 export default function TvShowDetailsPage({
   tvShow,
   params,
-  providers,
 }: {
   tvShow: any;
   params: { id: string };
-  providers?: ProvidersByCountry;
 }) {
   const [userRating, setUserRating] = useState(0);
   const [commentText, setCommentText] = useState('');
@@ -346,8 +343,6 @@ export default function TvShowDetailsPage({
           </div>
         </div>
       </section>
-
-      <WhereToWatchPanel title={tvShow.name} canonicalSlug={canonicalSlug} mediaType="tv" providers={providers} />
 
       {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

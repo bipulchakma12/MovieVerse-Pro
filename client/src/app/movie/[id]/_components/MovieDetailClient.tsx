@@ -5,18 +5,15 @@ import { Star, Clock, Calendar, Bookmark, Heart, Play } from 'lucide-react';
 import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWatchLater } from '@/utils/userLists';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import WhereToWatchPanel, { type ProvidersByCountry } from '@/components/WhereToWatchPanel';
 import { genreCollectionHref } from '@/data/collectionLinks';
 import { buildMediaHeading } from '@/utils/programmaticSeo';
 
 export default function MovieDetailsPage({
   movie,
   params,
-  providers,
 }: {
   movie: any;
   params: { id: string };
-  providers?: ProvidersByCountry;
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [isWatchLater, setIsWatchLater] = useState(false);
@@ -342,8 +339,6 @@ export default function MovieDetailsPage({
           </div>
         </div>
       </section>
-
-      <WhereToWatchPanel title={movie.title} canonicalSlug={canonicalSlug} mediaType="movie" providers={providers} />
 
       {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

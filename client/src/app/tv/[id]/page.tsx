@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveTvShowDetail } from '@/utils/mediaDetail';
 import { buildMediaMetadata } from '@/utils/programmaticSeo';
-import { fetchWatchProvidersForTargetMarkets } from '@/utils/watchProviders';
 import TvDetailClient from './_components/TvDetailClient';
 
 export const runtime = 'nodejs';
@@ -48,8 +47,5 @@ export default async function TvShowDetailsPage({ params }: { params: Params }) 
     notFound();
   }
 
-  const tmdbId = show.tmdbId || String(id).split('-').pop();
-  const providers = tmdbId ? await fetchWatchProvidersForTargetMarkets('tv', tmdbId) : undefined;
-
-  return <TvDetailClient tvShow={show} params={{ id: String(id) }} providers={providers} />;
+  return <TvDetailClient tvShow={show} params={{ id: String(id) }} />;
 }

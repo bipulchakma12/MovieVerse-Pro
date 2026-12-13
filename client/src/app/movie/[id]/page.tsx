@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveMovieDetail } from '@/utils/mediaDetail';
 import { buildMediaMetadata } from '@/utils/programmaticSeo';
-import { fetchWatchProvidersForTargetMarkets } from '@/utils/watchProviders';
 import MovieDetailClient from './_components/MovieDetailClient';
 
 export const runtime = 'nodejs';
@@ -51,10 +50,5 @@ export default async function MovieDetailsPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const tmdbId = movie.tmdbId || String(id).split('-').pop();
-  const providers = tmdbId
-    ? await fetchWatchProvidersForTargetMarkets('movie', tmdbId)
-    : undefined;
-
-  return <MovieDetailClient movie={movie} params={{ id: String(id) }} providers={providers} />;
+  return <MovieDetailClient movie={movie} params={{ id: String(id) }} />;
 }
