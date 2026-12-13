@@ -135,7 +135,7 @@ export default function MoviesPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
-            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Trending Movies 2026
+            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Trending Movies 2026/2027 – Ratings, Cast &amp; Where to Watch
           </h1>
         </div>
 

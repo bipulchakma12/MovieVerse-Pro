@@ -31,9 +31,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   const canonical = `${SITE_URL}/collections/${collection.slug}`;
   const image = `${SITE_URL}/icon-512.png`;
-  // Merge the literal search phrases with the curated keyword list so the
-  // page is explicitly associated with the queries people actually type.
-  const keywords = Array.from(new Set([...collection.keywords, ...getSearchTermsForSlug(collection.slug)]));
   // The Squid Game 2 page is written in Italian, so signal it to Italian
   // searchers with an hreflang alternate as well as the canonical.
   const languages =
@@ -44,7 +41,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: collection.title,
     description: collection.description,
-    keywords,
     alternates: { canonical, ...languages },
     robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
     openGraph: {

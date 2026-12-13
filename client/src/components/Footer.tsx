@@ -44,6 +44,29 @@ export const Footer: React.FC = () => {
                 Live HD Streaming Active
               </span>
             </div>
+
+            {/* Required TMDB + JustWatch attribution */}
+            <p className="text-[10px] leading-relaxed text-slate-500 max-w-md pt-1">
+              This product uses the{' '}
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-white"
+              >
+                TMDB API
+              </a>{' '}
+              but is not endorsed or certified by TMDB. Streaming availability data provided by{' '}
+              <a
+                href="https://www.justwatch.com/"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-white"
+              >
+                JustWatch
+              </a>
+              .
+            </p>
           </div>
 
           {/* Explore Links */}
@@ -87,6 +110,33 @@ export const Footer: React.FC = () => {
                 >
                   <ChevronRight className="w-3.5 h-3.5 text-amber-400 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 flex-shrink-0" />
                   <span className="group-hover:text-amber-400 transition-colors">Top IMDB Blockbusters</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/where-to-watch"
+                  className="group flex items-center gap-1.5 py-1 text-slate-400 hover:text-white transition-all duration-200 hover:translate-x-2"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-emerald-400 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 flex-shrink-0" />
+                  <span className="group-hover:text-emerald-400 transition-colors">Where to Watch by Country</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/movie-picker"
+                  className="group flex items-center gap-1.5 py-1 text-slate-400 hover:text-white transition-all duration-200 hover:translate-x-2"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-fuchsia-400 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 flex-shrink-0" />
+                  <span className="group-hover:text-fuchsia-400 transition-colors">What Movie Should I Watch?</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/upcoming-2027"
+                  className="group flex items-center gap-1.5 py-1 text-slate-400 hover:text-white transition-all duration-200 hover:translate-x-2"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-cyan-400 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 flex-shrink-0" />
+                  <span className="group-hover:text-cyan-400 transition-colors">Upcoming Movies 2027</span>
                 </Link>
               </li>
             </ul>

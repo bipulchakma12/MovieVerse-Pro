@@ -8,14 +8,6 @@ const tvUrl = "https://www.movieversepro.xyz/tv";
 export const metadata: Metadata = {
   title: tvTitle,
   description: tvDescription,
-  keywords: [
-    "watch TV shows online",
-    "popular TV series 2026",
-    "trending TV shows",
-    "HD web series online",
-    "best TV series 2026",
-    "stream TV episodes free",
-  ],
   alternates: { canonical: tvUrl },
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   openGraph: {
