@@ -39,7 +39,7 @@ export default function MoviesPage() {
         .then(r => r.ok ? r.json() : null)
         .catch(() => null);
 
-      const tmdbPromise = fetchTMDBPopularMovies(pageNum, selectedGenre, searchTerm);
+      const tmdbPromise = fetchTMDBPopularMovies(pageNum, selectedGenre, '');
 
       const [backendRes, tmdbData] = await Promise.all([
         backendPromise.finally(() => clearTimeout(timeoutId)),

@@ -55,7 +55,7 @@ export default function TvShowsPage() {
         .then(r => r.ok ? r.json() : null)
         .catch(() => null);
 
-      const tmdbPromise = fetchTMDBPopularTvShows(pageNum, selectedGenre, searchTerm);
+      const tmdbPromise = fetchTMDBPopularTvShows(pageNum, selectedGenre, '');
 
       const [backendRes, tmdbData] = await Promise.all([
         backendPromise.finally(() => clearTimeout(timeoutId)),

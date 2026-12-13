@@ -38,7 +38,7 @@ export default function TopImdbPage() {
         .then(r => r.ok ? r.json() : null)
         .catch(() => null);
 
-      const tmdbPromise = fetchTMDBTopRatedMovies(pageNum, selectedGenre, searchTerm);
+      const tmdbPromise = fetchTMDBTopRatedMovies(pageNum, selectedGenre, '');
 
       const [backendRes, tmdbData] = await Promise.all([
         backendPromise.finally(() => clearTimeout(timeoutId)),
