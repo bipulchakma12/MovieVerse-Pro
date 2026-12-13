@@ -4,7 +4,10 @@ export const dynamic = 'force-static';
 export const revalidate = 86400;
 
 export async function GET() {
-  const items = await fetchTmdbItems('/discover/movie', 5, {
+  // Pull a wider slice of the catalogue (TMDB caps discover at 500 pages).
+  // 20 pages ≈ 400 popular titles, plus the trending/top-imdb sitemaps, so the
+  // detail pages that actually receive traffic are all discoverable.
+  const items = await fetchTmdbItems('/discover/movie', 20, {
     sort_by: 'popularity.desc',
     'vote_count.gte': '50',
   });

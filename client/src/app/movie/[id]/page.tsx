@@ -22,6 +22,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
     const releaseYear = movie.releaseYear || 2026;
     const canonicalPath = `/movie/${movie.slug || String(id)}`;
+    const cast = Array.isArray(movie.credits?.cast)
+      ? movie.credits.cast.slice(0, 3).map((member: any) => member?.name).filter(Boolean)
+      : [];
+    const genres = Array.isArray(movie.genres)
+      ? movie.genres.map((genre: any) => (typeof genre === 'string' ? genre : genre?.name)).filter(Boolean)
+      : [];
 
     return buildMediaMetadata({
       mediaType: 'movie',
@@ -30,6 +36,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: movie.storyline || movie.overview || '',
       posterUrl: movie.bannerUrl || movie.posterUrl,
       canonicalPath,
+      cast,
+      genres,
     });
   } catch {
     return { title: 'MovieVerse Pro — Watch Movies Online' };

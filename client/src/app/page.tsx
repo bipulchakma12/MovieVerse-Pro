@@ -46,7 +46,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'MovieVerse Pro',
   url: 'https://www.movieversepro.xyz/',
-  description: 'Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 & 2025, trending series, and top-rated films.',
+  description: 'Discover 2026-2027 movies and TV shows on MovieVersePro with ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh.',
   potentialAction: {
     '@type': 'SearchAction',
     target: 'https://www.movieversepro.xyz/search?q={search_term_string}',
@@ -220,7 +220,7 @@ export default function Home() {
             slug: m.slug,
             posterUrl: m.posterUrl,
             bannerUrl: m.bannerUrl || m.posterUrl,
-            releaseYear: m.releaseYear || 2024,
+            releaseYear: m.releaseYear || 2026,
             ratingAverage: m.ratingAverage || 7.9,
             type: 'movie' as const,
             runtimeOrSeasons: `${m.runtimeMinutes || 135}min`,
@@ -238,7 +238,7 @@ export default function Home() {
               slug: m.slug,
               posterUrl: m.posterUrl,
               bannerUrl: m.bannerUrl || m.posterUrl,
-              releaseYear: m.releaseYear || 2024,
+              releaseYear: m.releaseYear || 2026,
               ratingAverage: m.ratingAverage || 7.9,
               type: 'movie' as const,
               runtimeOrSeasons: `${m.runtimeMinutes || 135}min`,
@@ -257,7 +257,7 @@ export default function Home() {
             slug: t.slug,
             posterUrl: t.posterUrl,
             bannerUrl: t.bannerUrl || t.posterUrl,
-            releaseYear: t.firstAirYear || 2024,
+            releaseYear: t.firstAirYear || 2026,
             ratingAverage: t.ratingAverage || 8.1,
             type: 'tv' as const,
             runtimeOrSeasons: `${t.numberOfSeasons || 1} Seasons`,
@@ -275,7 +275,7 @@ export default function Home() {
               slug: t.slug,
               posterUrl: t.posterUrl,
               bannerUrl: t.bannerUrl || t.posterUrl,
-              releaseYear: t.firstAirYear || 2024,
+              releaseYear: t.firstAirYear || 2026,
               ratingAverage: t.ratingAverage || 8.1,
               type: 'tv' as const,
               runtimeOrSeasons: `${t.numberOfSeasons || 1} Seasons`,
@@ -361,9 +361,9 @@ export default function Home() {
   // This page is a Client Component ('use client'), so Next.js Metadata API is not
   // available here; we apply meta tags via the DOM after hydration.
   useEffect(() => {
-    const title = 'MovieVerse Pro – Movies & TV Shows 2026/2027: Ratings, Cast & Where to Watch';
+    const title = 'MovieVersePro: Movie Ratings, Cast & Where to Watch (2026-2027)';
     const description =
-      'Discover movies and TV shows releasing in 2026 and 2027. Explore ratings, cast, trailers, streaming platforms and where to watch in the USA, UK, India and Bangladesh.';
+      'Discover 2026-2027 movies and TV shows: ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Find streaming, rent and buy options on MovieVersePro.';
     const siteUrl = 'https://www.movieversepro.xyz/';
 
     document.title = title;
@@ -407,12 +407,12 @@ export default function Home() {
 
       {/* Static, crawlable H1 for search engines (visually hidden to preserve design). */}
       <h1 className="sr-only">
-        Movies &amp; TV Shows 2026/2027 – Ratings, Cast &amp; Where to Watch
+        Discover Movies &amp; TV Shows: Ratings, Cast &amp; Where to Watch
       </h1>
 
       {/* Visually-hidden keyword-rich introductory copy for SEO (first ~100 words). Zero visual impact. */}
       <p className="sr-only">
-        Find movies and TV shows from 2026 and 2027 with ratings, cast, trailers and where to watch in the USA, UK, India and Bangladesh. Explore Hollywood, Bollywood, South Indian and Bangladeshi cinema on MovieVerse Pro.
+        Discover movies and TV shows with ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Explore 2026-2027 releases across Hollywood, Bollywood, South Indian and Bangladeshi cinema on MovieVersePro.
       </p>
       
       {/* Cinematic 3D Hero */}
@@ -509,7 +509,7 @@ export default function Home() {
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {currentHero.ratingAverage || 7.9} IMDb
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
-                    {currentHero.releaseYear || 2024}
+                    {currentHero.releaseYear || 2026}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
                     {currentHero.runtimeOrSeasons || '145min'}
@@ -749,7 +749,7 @@ export default function Home() {
                         {item.title}
                       </h3>
                       <div className="mt-1 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
-                        <span>{item.releaseYear || 2024}</span>
+                        <span>{item.releaseYear || 2026}</span>
                         <span className="h-0.5 w-0.5 rounded-full bg-slate-500" />
                         <span className="truncate">{item.runtimeOrSeasons}</span>
                       </div>

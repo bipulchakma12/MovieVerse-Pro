@@ -22,6 +22,10 @@ export interface MediaSeoInput {
   description?: string;
   posterUrl?: string | null;
   canonicalPath: string;
+  /** Top-billed cast names, used to build a data-rich meta description. */
+  cast?: string[];
+  /** Genre names, used to build a data-rich meta description. */
+  genres?: string[];
   /** Upcoming titles use "Expected Release Date" wording. */
   isUpcoming?: boolean;
 }
@@ -54,8 +58,47 @@ export function buildMediaMetadata(input: MediaSeoInput): Metadata {
     : `${input.title} (${year}) – Ratings, Cast & Where to Watch | MovieVerse Pro`;
   const canonical = absolute(input.canonicalPath);
   const fallbackDescription = `Where to watch ${input.title} (${year}) in the USA, UK, India and Bangladesh. See ratings, cast, trailer, streaming platforms and release information on MovieVerse Pro.`;
-  const overview = (input.description || '').replace(/\s+/g, ' ').trim().slice(0, 155);
-  const description = overview ? `${overview} Where to watch ${input.title} (${year}) in USA, UK, India and Bangladesh.` : fallbackDescription;
+
+  // Build a description from the live movie data: overview + cast + genre.
+  // Search snippets that mention top cast and genre closely match long-tail
+  // queries like "[movie] cast" and "[movie] genre", which improves CTR.
+  const overview = (input.description || '').replace(/\s+/g, ' ').trim();
+  const genreText = (input.genres || [])
+    .map((genre) => (genre || '').trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(', ');
+  const castText = (input.cast || [])
+    .map((name) => (name || '').trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(', ');
+
+  // Assemble whole sentences greedily so the snippet is never cut mid-word.
+  const candidates: Array<string | null> = [
+    overview
+      ? `${overview.length > 55 ? overview.slice(0, 55).replace(/\s+\S*$/, '') : overview}.`
+      : `${input.title} (${year})${genreText ? ` – ${genreText.toLowerCase()} ${typeLabel.toLowerCase()}` : ''}.`,
+    castText ? `Starring ${castText}.` : null,
+    genreText ? `Genres: ${genreText}.` : null,
+    'Where to watch in the USA, UK, India and Bangladesh.',
+  ];
+
+  let description = '';
+  for (const segment of candidates) {
+    if (!segment) continue;
+    const next = description ? `${description} ${segment}` : segment;
+    if (next.length > 160) {
+      // Keep the already-assembled whole sentences; only truncate if the very
+      // first segment alone is too long.
+      if (!description) {
+        description = `${next.slice(0, 157).replace(/\s+\S*$/, '')}…`;
+      }
+      break;
+    }
+    description = next;
+  }
+  if (!description) description = fallbackDescription;
 
   return {
     // The layout template appends the brand for short titles; full titles are

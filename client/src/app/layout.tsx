@@ -42,8 +42,8 @@ const organizationJsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "MovieVerse Pro – Movies & TV Shows 2026/2027: Ratings, Cast & Where to Watch",
-  description: "Discover movies and TV shows releasing in 2026 and 2027. Explore ratings, cast, trailers, streaming platforms and where to watch in the USA, UK, India and Bangladesh.",
+  title: "MovieVersePro: Movie Ratings, Cast & Where to Watch (2026-2027)",
+  description: "Discover 2026-2027 movies and TV shows: ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Find streaming, rent and buy options on MovieVersePro.",
   authors: [{ name: "MovieVerse Pro Team" }],
   creator: "MovieVerse Pro",
   publisher: "MovieVerse Pro",
@@ -51,8 +51,8 @@ export const metadata: Metadata = {
   classification: "Movies, TV Shows, Online Streaming",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   openGraph: {
-    title: "MovieVerse Pro – Movies & TV Shows 2026/2027: Ratings, Cast & Where to Watch",
-    description: "Discover movies and TV shows releasing in 2026 and 2027. Explore ratings, cast, trailers, streaming platforms and where to watch in the USA, UK, India and Bangladesh.",
+    title: "MovieVersePro: Movie Ratings, Cast & Where to Watch (2026-2027)",
+    description: "Discover 2026-2027 movies and TV shows: ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Find streaming, rent and buy options on MovieVersePro.",
     url: "https://www.movieversepro.xyz",
     siteName: "MovieVerse Pro",
     type: "website",
@@ -67,8 +67,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "MovieVerse Pro – Movies & TV Shows 2026/2027: Ratings, Cast & Where to Watch",
-    description: "Discover movies and TV shows releasing in 2026 and 2027. Explore ratings, cast, trailers, streaming platforms and where to watch in the USA, UK, India and Bangladesh.",
+    title: "MovieVersePro: Movie Ratings, Cast & Where to Watch (2026-2027)",
+    description: "Discover 2026-2027 movies and TV shows: ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh. Find streaming, rent and buy options on MovieVersePro.",
   },
   icons: {
     // Google Search only shows favicons that are square raster images >= 48x48
