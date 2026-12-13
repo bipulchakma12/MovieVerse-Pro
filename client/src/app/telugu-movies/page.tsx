@@ -31,7 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildCategoryMetadata({
     title: CONFIG.title,
     description: CONFIG.description,
-    keywords: CONFIG.keywords,
     canonicalPath: CANONICAL_PATH,
     heading: HEADING,
     breadcrumbLabel: 'Telugu Movies',
