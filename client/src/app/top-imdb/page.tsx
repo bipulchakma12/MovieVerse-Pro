@@ -1,5 +1,7 @@
 'use client';
 
+import type { Metadata } from 'next';
+
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Star, Play, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -228,3 +230,9 @@ export default function TopImdbPage() {
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Top IMDb Movies 2026/2027 – Ratings, Cast & Where to Watch",
+  description: "Discover top-rated movies of 2026 and 2027 with IMDb rankings, cast, genres and where to watch in the USA, UK, India and Bangladesh on MovieVerse Pro.",
+  alternates: { canonical: "https://www.movieversepro.xyz/top-imdb" },
+};
