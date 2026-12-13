@@ -361,7 +361,7 @@ export default function Home() {
   // This page is a Client Component ('use client'), so Next.js Metadata API is not
   // available here; we apply meta tags via the DOM after hydration.
   useEffect(() => {
-    const title = 'MovieVerse Pro — Watch Movies Online Free HD 2024 & 2025';
+    const title = 'MovieVerse Pro - Watch HD Movies & Latest Series Online';
     const description =
       'Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 & 2025, trending series, and top-rated films.';
     const siteUrl = 'https://www.movieversepro.xyz/';

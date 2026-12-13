@@ -42,7 +42,7 @@ const organizationJsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Watch Movies Online | Latest & Trending Movies 2026 - MovieVersePro",
+  title: "MovieVerse Pro - Watch HD Movies & Latest Series Online",
   description: "Discover the latest movies, trending films, popular TV shows and top-rated movies on MovieVersePro. Explore movie details, ratings, cast, genres and upcoming movie releases in one place.",
   keywords: [
     "watch movies online",
@@ -99,7 +99,7 @@ export const metadata: Metadata = {
   classification: "Movies, TV Shows, Online Streaming",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   openGraph: {
-    title: "Watch Movies Online | Latest & Trending Movies 2026 - MovieVersePro",
+    title: "MovieVerse Pro - Watch HD Movies & Latest Series Online",
     description: "Discover the latest movies, trending films, popular TV shows and top-rated movies on MovieVersePro. Explore movie details, ratings, cast, genres and upcoming movie releases in one place.",
     url: "https://www.movieversepro.xyz",
     siteName: "MovieVerse Pro",
@@ -115,7 +115,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Watch Movies Online | Latest & Trending Movies 2026 - MovieVersePro",
+    title: "MovieVerse Pro - Watch HD Movies & Latest Series Online",
     description: "Discover the latest movies, trending films, popular TV shows and top-rated movies on MovieVersePro. Explore movie details, ratings, cast, genres and upcoming movie releases in one place.",
   },
   icons: {
