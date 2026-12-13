@@ -9,19 +9,9 @@ import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWa
 import { getLocalReviews, saveLocalReview, ReviewItem } from '@/utils/reviews';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import WhereToWatchPanel, { type ProvidersByCountry } from '@/components/WhereToWatchPanel';
 import { genreCollectionHref, TV_DETAIL_LINKS } from '@/data/collectionLinks';
-import { buildMediaHeading } from '@/utils/programmaticSeo';
 
-export default function TvShowDetailsPage({
-  tvShow,
-  params,
-  providers,
-}: {
-  tvShow: any;
-  params: { id: string };
-  providers?: ProvidersByCountry;
-}) {
+export default function TvShowDetailsPage({ tvShow, params }: { tvShow: any; params: { id: string } }) {
   const [userRating, setUserRating] = useState(0);
   const [commentText, setCommentText] = useState('');
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -152,50 +142,11 @@ export default function TvShowDetailsPage({
     ],
   };
 
-  const tvCast = Array.isArray(tvShow.credits?.cast)
-    ? tvShow.credits.cast.slice(0, 5).map((c: any) => c.name).filter(Boolean)
-    : [];
-
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Where can I watch ${tvShow.name} online?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Compare official streaming options for ${tvShow.name} in the USA, UK, India and Bangladesh in the Where to Watch section. Availability can change by region.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `How many seasons does ${tvShow.name} have?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${tvShow.name} has ${totalSeasons} season${totalSeasons > 1 ? 's' : ''} and ${tvShow.numberOfEpisodes || 'multiple'} episodes.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Who stars in ${tvShow.name}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text:
-            tvCast.length > 0
-              ? `${tvShow.name} stars ${tvCast.join(', ')}.`
-              : `Cast information for ${tvShow.name} is listed on this page.`,
-        },
-      },
-    ],
-  };
-
   return (
     <div className="pb-20 space-y-12 animate-fade-in">
       {/* SEO: structured data for this TV page (canonical is set in generateMetadata) */}
       <JsonLd data={tvJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
 
 
       {/* CineB-Style Cinematic TV Hero Details Header */}
@@ -238,8 +189,8 @@ export default function TvShowDetailsPage({
           <div className="flex-1 space-y-4 text-white">
             
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-md">
-              {buildMediaHeading(tvShow.name, tvYear)}
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight drop-shadow-md">
+              {tvShow.name}
             </h1>
 
             {/* Tagline in Gold Italics */}
@@ -253,7 +204,7 @@ export default function TvShowDetailsPage({
                 <Star className="w-4 h-4 fill-[#f5c518]" /> {tvShow.ratingAverage || 8.2}
               </span>
               <span className="flex items-center gap-1.5 text-slate-300">
-                <Calendar className="w-4 h-4 text-slate-400" /> {tvShow.firstAirYear || 2026}
+                <Calendar className="w-4 h-4 text-slate-400" /> {tvShow.firstAirYear || 2024}
               </span>
               <span className="flex items-center gap-1.5 text-slate-300">
                 <Clock className="w-4 h-4 text-slate-400" /> 45 min
@@ -344,35 +295,6 @@ export default function TvShowDetailsPage({
             </div>
 
           </div>
-        </div>
-      </section>
-
-      <WhereToWatchPanel title={tvShow.name} canonicalSlug={canonicalSlug} mediaType="tv" providers={providers} />
-
-      {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl sm:text-2xl font-black text-white">Frequently asked questions</h2>
-        <div className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#14151c]">
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Where can I watch {tvShow.name} online?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              Use the country tabs above to compare official streaming options. Availability differs by region and can
-              change over time.
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              How many seasons does {tvShow.name} have?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {tvShow.name} has {totalSeasons} season{totalSeasons > 1 ? 's' : ''} and{' '}
-              {tvShow.numberOfEpisodes || 'multiple'} episodes.
-            </p>
-          </details>
         </div>
       </section>
 

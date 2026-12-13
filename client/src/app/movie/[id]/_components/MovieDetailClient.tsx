@@ -5,19 +5,9 @@ import { Star, Clock, Calendar, Bookmark, Heart, Play } from 'lucide-react';
 import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWatchLater } from '@/utils/userLists';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import WhereToWatchPanel, { type ProvidersByCountry } from '@/components/WhereToWatchPanel';
 import { genreCollectionHref } from '@/data/collectionLinks';
-import { buildMediaHeading } from '@/utils/programmaticSeo';
 
-export default function MovieDetailsPage({
-  movie,
-  params,
-  providers,
-}: {
-  movie: any;
-  params: { id: string };
-  providers?: ProvidersByCountry;
-}) {
+export default function MovieDetailsPage({ movie, params }: { movie: any; params: { id: string } }) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [isWatchLater, setIsWatchLater] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
@@ -76,7 +66,7 @@ export default function MovieDetailsPage({
   const canonicalSlug = movie.slug || params.id;
   const movieUrl = `https://www.movieversepro.xyz/movie/${canonicalSlug}`;
   const movieImage = movie.bannerUrl || movie.posterUrl || '';
-  const movieYear = movie.releaseYear || 2026;
+  const movieYear = movie.releaseYear || 2024;
   const movieRuntime = Number(movie.runtimeMinutes) || 0;
   const movieGenres = (Array.isArray(movie.genres) ? movie.genres : [])
     .map((g: any) => (typeof g === 'string' ? g : g?.name))
@@ -127,42 +117,6 @@ export default function MovieDetailsPage({
     ...(movieRuntime > 0 ? { duration: `PT${movieRuntime}M` } : {}),
   };
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Where can I watch ${movie.title} online?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Check the Where to Watch section for official streaming, rent and buy options in the USA, UK, India and Bangladesh. Availability can change by region and over time.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `When was ${movie.title} released?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: movie.releaseDate
-            ? `${movie.title} was released on ${movie.releaseDate}.`
-            : `${movie.title} was released in ${movieYear}.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Who stars in ${movie.title}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text:
-            cast.length > 0
-              ? `${movie.title} stars ${cast.join(', ')}.`
-              : `Cast information for ${movie.title} is listed on this page.`,
-        },
-      },
-    ],
-  };
-
   const genreNames = Array.isArray(movie.genres)
     ? movie.genres.map((g: any) => (typeof g === 'string' ? g : g.name))
     : ['Action', 'Sci-Fi'];
@@ -183,7 +137,6 @@ export default function MovieDetailsPage({
       {/* SEO: structured data for this movie page (canonical is set in generateMetadata) */}
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
 
 
       {/* CineB-Style Cinematic Movie Hero Details Header */}
@@ -230,8 +183,8 @@ export default function MovieDetailsPage({
           <div className="flex-1 space-y-4 text-white">
             
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-md">
-              {buildMediaHeading(movie.title, movieYear)}
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight drop-shadow-md">
+              {movie.title}
             </h1>
 
             {/* Tagline in Gold Italics */}
@@ -245,7 +198,7 @@ export default function MovieDetailsPage({
                 <Star className="w-4 h-4 fill-[#f5c518]" /> {movie.ratingAverage || 8.2}
               </span>
               <span className="flex items-center gap-1.5 text-slate-300">
-                <Calendar className="w-4 h-4 text-slate-400" /> {movie.releaseYear || 2026}
+                <Calendar className="w-4 h-4 text-slate-400" /> {movie.releaseYear || 2024}
               </span>
               <span className="flex items-center gap-1.5 text-slate-300">
                 <Clock className="w-4 h-4 text-slate-400" /> {movie.runtimeMinutes || 120} min
@@ -340,47 +293,6 @@ export default function MovieDetailsPage({
             </div>
 
           </div>
-        </div>
-      </section>
-
-      <WhereToWatchPanel title={movie.title} canonicalSlug={canonicalSlug} mediaType="movie" providers={providers} />
-
-      {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl sm:text-2xl font-black text-white">Frequently asked questions</h2>
-        <div className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#14151c]">
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Where can I watch {movie.title} online?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              Use the country tabs above to compare official streaming, rent and buy options. Availability differs by
-              region and can change over time.
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              When was {movie.title} released?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {movie.releaseDate
-                ? `${movie.title} was released on ${movie.releaseDate}.`
-                : `${movie.title} was released in ${movieYear}.`}
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Who stars in {movie.title}?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {cast.length > 0
-                ? `${movie.title} stars ${cast.join(', ')}.`
-                : `Cast information for ${movie.title} is listed on this page.`}
-            </p>
-          </details>
         </div>
       </section>
 

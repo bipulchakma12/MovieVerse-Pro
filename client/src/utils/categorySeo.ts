@@ -39,6 +39,7 @@ export function buildCategoryMetadata(config: CategoryPageConfig): Metadata {
   return {
     title: config.title,
     description: config.description,
+    keywords: config.keywords,
     alternates: { canonical: canonicalUrl },
     robots: config.noindex
       ? { index: false, follow: true }

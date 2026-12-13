@@ -38,15 +38,15 @@ function yearConfig(year: string) {
       keywords: ['movies 2025', 'movies of 2025', 'new 2025 movies', '2025 movies', 'watch 2025 movies online', 'new releases 2025'],
     },
     '2026': {
-      title: 'Movies 2026 — Ratings, Cast & Where to Watch | MovieVerse Pro',
-      description: 'Explore 2026 movies by rating, cast and streaming availability. Find where to watch new 2026 releases in the USA, UK, India and Bangladesh on MovieVerse Pro.',
-      heading: 'Movies 2026 — Ratings, Cast & Where to Watch',
+      title: 'Movies 2026 — New 2026 Movie Releases | MovieVerse Pro',
+      description: 'Discover new movies of 2026 streaming online in HD. Latest 2026 releases, blockbusters and upcoming films on MovieVerse Pro.',
+      heading: 'Movies 2026 — New Releases & Upcoming Films',
       keywords: ['movies 2026', 'new movies 2026', 'movies of 2026', 'new 2026 movies', 'watch 2026 movies online', '2026 movie releases'],
     },
     '2027': {
-      title: 'Movies 2027 — Expected Release Dates, Cast & Where to Watch | MovieVerse Pro',
-      description: 'Track upcoming 2027 movies with expected release dates, cast, trailers and streaming availability in the USA, UK, India and Bangladesh on MovieVerse Pro.',
-      heading: 'Movies 2027 — Expected Release Dates, Cast & Where to Watch',
+      title: 'Movies 2027 — Upcoming 2027 Movie Releases | MovieVerse Pro',
+      description: 'Track upcoming movies of 2027, release dates and trailers. Most anticipated 2027 films coming to theatres and streaming on MovieVerse Pro.',
+      heading: 'Movies 2027 — Upcoming Releases & Release Dates',
       keywords: ['movies 2027', 'upcoming movies 2027', 'new movies 2027', 'most anticipated movies 2027', '2027 movie releases'],
     },
   };
@@ -67,6 +67,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return buildCategoryMetadata({
     title: cfg.title,
     description: cfg.description,
+    keywords: cfg.keywords,
     canonicalPath,
     heading: cfg.heading,
     breadcrumbLabel: `${year} Movies`,

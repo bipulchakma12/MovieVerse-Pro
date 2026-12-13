@@ -20,7 +20,6 @@ import {
   Star,
   Loader2,
   Sparkles,
-  Globe,
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { useAuth } from '@/context/AuthContext';
@@ -235,25 +234,6 @@ export const Navbar: React.FC = () => {
                 )}
                 <Sparkles className="relative z-10 w-4 h-4 text-emerald-400 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300 flex-shrink-0" />
                 <span className="relative z-10 group-hover:text-emerald-300 transition-colors">Browse</span>
-              </Link>
-
-              {/* Where to Watch */}
-              <Link
-                href="/where-to-watch"
-                className={`hidden xl:flex group relative overflow-hidden px-4 py-1.5 rounded-full transition-all duration-500 items-center gap-2 text-xs xl:text-sm select-none ${
-                  pathname?.startsWith('/where-to-watch')
-                    ? 'bg-gradient-to-r from-brand-600 to-cyan-500 text-white shadow-lg shadow-brand-600/40 font-bold scale-105'
-                    : 'text-slate-300 border border-transparent hover:border-brand-500/40 hover:shadow-lg hover:shadow-brand-500/20 hover:scale-105 active:scale-95'
-                }`}
-              >
-                {!pathname?.startsWith('/where-to-watch') && (
-                  <>
-                    <div className="absolute inset-0 bg-gradient-to-r from-brand-600/30 via-cyan-500/15 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-brand-500 via-cyan-400 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-700 ease-out pointer-events-none" />
-                  </>
-                )}
-                <Globe className="relative z-10 w-4 h-4 text-brand-400 group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 flex-shrink-0" />
-                <span className="relative z-10 group-hover:text-brand-300 transition-colors">Where to Watch</span>
               </Link>
 
             </nav>
@@ -575,24 +555,6 @@ export const Navbar: React.FC = () => {
               <span className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
               <Sparkles className="relative z-10 w-4 h-4 text-emerald-500 group-hover:text-white" />
               <span className="relative z-10 group-hover:text-white transition-colors">Browse Collections</span>
-            </Link>
-            <Link
-              href="/where-to-watch"
-              onClick={() => setMobileMenuOpen(false)}
-              className="group relative overflow-hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-brand-500/30 transition-all duration-300"
-            >
-              <span className="absolute inset-0 bg-gradient-to-r from-brand-600 via-cyan-500 to-brand-500 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
-              <Globe className="relative z-10 w-4 h-4 text-brand-500 group-hover:text-white" />
-              <span className="relative z-10 group-hover:text-white transition-colors">Where to Watch</span>
-            </Link>
-            <Link
-              href="/movie-picker"
-              onClick={() => setMobileMenuOpen(false)}
-              className="group relative overflow-hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-fuchsia-500/30 transition-all duration-300"
-            >
-              <span className="absolute inset-0 bg-gradient-to-r from-fuchsia-600 via-pink-600 to-fuchsia-500 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
-              <Sparkles className="relative z-10 w-4 h-4 text-fuchsia-500 group-hover:text-white" />
-              <span className="relative z-10 group-hover:text-white transition-colors">What Should I Watch?</span>
             </Link>
             <Link
               href="/favorites"

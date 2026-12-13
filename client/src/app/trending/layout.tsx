@@ -8,6 +8,14 @@ const trendingUrl = "https://www.movieversepro.xyz/trending";
 export const metadata: Metadata = {
   title: trendingTitle,
   description: trendingDescription,
+  keywords: [
+    "trending movies 2026",
+    "watch trending movies online",
+    "popular HD movies",
+    "top movies this week",
+    "viral movies 2026",
+    "latest hit films",
+  ],
   alternates: { canonical: trendingUrl },
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   openGraph: {

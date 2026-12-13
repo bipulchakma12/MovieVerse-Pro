@@ -151,7 +151,7 @@ export default function TvShowsPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 dark:border-dark-border pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Tv className="w-7 h-7 sm:w-8 sm:h-8 text-sky-500" /> TV Shows 2026/2027 – Ratings, Cast &amp; Where to Watch
+            <Tv className="w-7 h-7 sm:w-8 sm:h-8 text-sky-500" /> TV Shows & Web Series 2026
           </h1>
         </div>
 

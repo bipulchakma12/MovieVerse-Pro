@@ -78,15 +78,15 @@ export const COLLECTIONS: SeoCollection[] = [
   {
     slug: 'new-movies',
     group: 'new',
-    title: 'New Movies 2026/2027 — Ratings, Cast & Where to Watch | MovieVerse Pro',
-    heading: 'New Movies 2026/2027 — Ratings, Cast & Where to Watch',
+    title: 'New Movies — Watch the Latest Releases Online Free | MovieVerse Pro',
+    heading: 'New Movies — Watch the Latest Releases Online',
     description:
-      'Discover new movies of 2026 and 2027 with ratings, cast, trailers and where to watch. Stream the latest releases in the USA, UK, India and Bangladesh on MovieVerse Pro.',
+      'Discover new movies and the latest theatrical releases streaming in full HD. Watch new 2024 and 2025 movies online free on MovieVerse Pro.',
     intro: [
-      'Looking for new movies to watch tonight? MovieVerse Pro keeps this page updated with the latest 2026 and 2027 releases, from Hollywood blockbusters and indie breakouts to international hits. Every poster opens a full movie page with the trailer, cast, ratings and streaming servers.',
-      'Our catalog refreshes automatically through TMDB, so the titles below are genuinely new — not a stale list. Pick a film, check where to watch in your country, and stream in HD on mobile, tablet or desktop.',
+      'Looking for new movies to watch tonight? MovieVerse Pro keeps this page updated with the latest releases, from Hollywood blockbusters and indie breakouts to international hits. Every poster opens a full movie page with the trailer, cast, ratings and streaming servers.',
+      'Our catalog refreshes automatically through TMDB, so the titles below are genuinely new — not a stale list. Pick a film, press play, and stream in HD on mobile, tablet or desktop without installing anything.',
     ],
-    keywords: ['new movies', 'new movies 2026', 'new movies 2027', 'latest movies', 'movies out now', 'watch new movies online', 'new movie releases'],
+    keywords: ['new movies', 'new movies 2024', 'new movies 2025', 'latest movies', 'movies out now', 'watch new movies online', 'new movie releases'],
     source: { kind: 'now_playing' },
     faq: [
       {
@@ -304,10 +304,10 @@ export const COLLECTIONS: SeoCollection[] = [
   {
     slug: 'free-movies',
     group: 'free',
-    title: 'Free Movies 2026/2027 — Where to Watch New Releases Online | MovieVerse Pro',
-    heading: 'Free Movies 2026/2027 — Where to Watch New Releases Online',
+    title: 'Free Movies — Watch Full Movies Online Free in HD | MovieVerse Pro',
+    heading: 'Free Movies — Watch Full Movies Online',
     description:
-      'Watch free movies online in full HD. Stream full-length 2026 and 2027 releases across every genre, then compare official streaming options by country on MovieVerse Pro.',
+      'Watch free movies online in full HD. Stream full-length films across every genre with no subscription, no download and no sign-up on MovieVerse Pro.',
     intro: [
       'MovieVerse Pro is built around one idea: watching a movie should not require a subscription. This free movies page brings together popular films you can stream right now in HD.',
       'There is no paywall and no download step. Pick a film, choose a server, and the player starts. For more ways to browse, use the genre and language collections linked below.',
@@ -1236,151 +1236,6 @@ export const COLLECTIONS: SeoCollection[] = [
     ],
     related: ['upcoming-movies', 'spider-man-brand-new-day', 'the-odyssey', 'action-movies'],
   },
-  {
-    slug: 'toy-story-5',
-    group: 'spotlight',
-    title: 'Toy Story 5 — Expected Release Date, Cast & Where to Watch | MovieVerse Pro',
-    heading: 'Toy Story 5 — Expected Release Date, Cast & Where to Watch',
-    description:
-      'Everything about Toy Story 5: expected release date, cast, trailer and where to watch in the USA, UK, India and Bangladesh. Follow Woody, Buzz and the gang on MovieVerse Pro.',
-    intro: [
-      'Toy Story 5 brings Woody, Buzz Lightyear and the rest of the gang back for another adventure. This page tracks the expected release date, confirmed cast, trailers and streaming plans as they are announced.',
-      'Release dates and provider information can change. We label unconfirmed dates as "Expected Release Date" and update this page automatically when TMDB receives new data.',
-    ],
-    keywords: ['Toy Story 5', 'Toy Story 5 release date', 'Toy Story 5 cast', 'Toy Story 5 trailer', 'Toy Story 5 where to watch'],
-    source: { kind: 'search', media: 'movie', query: 'Toy Story 5' },
-    faq: [
-      {
-        q: 'When is Toy Story 5 coming out?',
-        a: 'Toy Story 5 is expected in 2026. Any unconfirmed date on this page is labelled as an expected release date until the studio confirms it.',
-      },
-      {
-        q: 'Who is in the Toy Story 5 cast?',
-        a: 'The returning voice cast and any new additions are listed on the movie page as soon as TMDB publishes them.',
-      },
-      {
-        q: 'Where can I watch Toy Story 5?',
-        a: 'Theatrical release comes first. Streaming availability is usually announced closer to the digital release; check the country tabs on the movie page.',
-      },
-    ],
-    related: ['upcoming-movies', 'upcoming-2027', 'animated-movies', 'the-odyssey'],
-  },
-  {
-    slug: 'dhurandhar-the-revenge',
-    group: 'spotlight',
-    title: 'Dhurandhar: The Revenge — OTT Release Date, Cast & Where to Watch | MovieVerse Pro',
-    heading: 'Dhurandhar: The Revenge — OTT Release Date, Cast & Where to Watch',
-    description:
-      'Track Dhurandhar: The Revenge OTT release date, cast, box office updates and where to watch in India, the USA, UK and Bangladesh on MovieVerse Pro.',
-    intro: [
-      'Dhurandhar: The Revenge continues one of Indian cinema\'s most talked-about action stories. This page follows the OTT release date, Hindi and regional versions, cast and streaming partner announcements.',
-      'Indian streaming dates often move, so we mark unconfirmed information clearly. Bookmark this page for the latest OTT update and where-to-watch links.',
-    ],
-    keywords: ['Dhurandhar The Revenge', 'Dhurandhar The Revenge OTT release date', 'Dhurandhar The Revenge cast', 'Dhurandhar The Revenge where to watch', 'Dhurandhar box office'],
-    source: { kind: 'search', media: 'movie', query: 'Dhurandhar' },
-    faq: [
-      {
-        q: 'When will Dhurandhar: The Revenge release on OTT?',
-        a: 'The OTT date is announced after the theatrical window. This page updates with the official streaming date as soon as it is confirmed.',
-      },
-      {
-        q: 'Where can I watch Dhurandhar: The Revenge in India?',
-        a: 'Check the India where-to-watch tab for the current official streaming partner. Availability can change by language version.',
-      },
-      {
-        q: 'Is Dhurandhar: The Revenge available in Hindi?',
-        a: 'The film is an Indian release with Hindi as a primary language. Dubbed versions are listed when the platform confirms them.',
-      },
-    ],
-    related: ['movies-hindi-new', 'upcoming-movies', 'action-movies', 'jailer-2'],
-  },
-  {
-    slug: 'ramayana-part-1',
-    group: 'spotlight',
-    title: 'Ramayana: Part 1 — Expected Release Date, Cast & Where to Watch | MovieVerse Pro',
-    heading: 'Ramayana: Part 1 — Expected Release Date, Cast & Where to Watch',
-    description:
-      'Ramayana: Part 1 release date, cast, trailer and where to watch in India, the USA, UK and Bangladesh. Follow the epic adaptation on MovieVerse Pro.',
-    intro: [
-      'Ramayana: Part 1 is one of the biggest Indian productions in development, bringing the epic to the big screen across multiple parts. This page tracks the expected release date, cast and official streaming plans.',
-      'As with every large production, dates can shift. We label unconfirmed information as an expected release date and update the page when the studio confirms details.',
-    ],
-    keywords: ['Ramayana Part 1', 'Ramayana Part 1 release date', 'Ramayana Part 1 cast', 'Ramayana movie where to watch', 'Ramayana Part 1 OTT'],
-    source: { kind: 'search', media: 'movie', query: 'Ramayana' },
-    faq: [
-      {
-        q: 'When is Ramayana: Part 1 released?',
-        a: 'The release date is listed on this page. If the studio has not confirmed it, the date is shown as an expected release date.',
-      },
-      {
-        q: 'Who is in the Ramayana: Part 1 cast?',
-        a: 'The announced cast is listed on the movie page and updated automatically when TMDB adds new credits.',
-      },
-      {
-        q: 'Where can I watch Ramayana: Part 1?',
-        a: 'The film releases in cinemas first. OTT availability is announced later; check the India where-to-watch tab for updates.',
-      },
-    ],
-    related: ['movies-hindi-new', 'upcoming-movies', 'tollywood-movies', 'dhurandhar-the-revenge'],
-  },
-  {
-    slug: 'jailer-2',
-    group: 'spotlight',
-    title: 'Jailer 2 — OTT Release Date, Cast & Where to Watch | MovieVerse Pro',
-    heading: 'Jailer 2 — OTT Release Date, Cast & Where to Watch',
-    description:
-      'Jailer 2 OTT release date, cast, trailer and where to watch in India, the USA, UK and Bangladesh. Follow the Tamil sequel on MovieVerse Pro.',
-    intro: [
-      'Jailer 2 continues the Tamil action franchise with a returning star cast and a new streaming window. This page tracks the OTT release date, Hindi-dubbed version and where to watch by country.',
-      'South Indian films often arrive on different platforms by language. Use the India tab for the official Tamil and Hindi streaming options.',
-    ],
-    keywords: ['Jailer 2', 'Jailer 2 OTT release date', 'Jailer 2 cast', 'Jailer 2 where to watch', 'Jailer 2 Hindi dubbed'],
-    source: { kind: 'search', media: 'movie', query: 'Jailer' },
-    faq: [
-      {
-        q: 'When is Jailer 2 OTT release?',
-        a: 'The OTT date is confirmed after the theatrical run. This page updates as soon as the official platform announces it.',
-      },
-      {
-        q: 'Where can I watch Jailer 2 in Tamil?',
-        a: 'Check the India where-to-watch tab for the official Tamil streaming option. Hindi-dubbed availability is listed separately when confirmed.',
-      },
-      {
-        q: 'Who stars in Jailer 2?',
-        a: 'The cast list is available on the movie page and updates automatically from TMDB.',
-      },
-    ],
-    related: ['movies-tamil-new', 'action-movies', 'upcoming-movies', 'ramayana-part-1'],
-  },
-  {
-    slug: 'khalnayok',
-    group: 'spotlight',
-    title: 'Khalnayok — Cast, Release Date & Where to Watch | MovieVerse Pro',
-    heading: 'Khalnayok — Cast, Release Date & Where to Watch',
-    description:
-      'Khalnayok cast, release date, trailer and where to watch in India and worldwide. Track the latest updates on MovieVerse Pro.',
-    intro: [
-      'Khalnayok is generating strong search interest across India and the diaspora. This page collects the confirmed cast, release window and streaming updates in one place.',
-      'Use the country tabs on the movie page to compare where the film is available legally in India, the USA, UK and Bangladesh.',
-    ],
-    keywords: ['Khalnayok', 'Khalnayok cast', 'Khalnayok release date', 'Khalnayok where to watch', 'Khalnayok OTT'],
-    source: { kind: 'search', media: 'movie', query: 'Khalnayok' },
-    faq: [
-      {
-        q: 'When is Khalnayok released?',
-        a: 'The confirmed or expected release date is shown on this page and updates automatically when new information is available.',
-      },
-      {
-        q: 'Where can I watch Khalnayok online?',
-        a: 'Streaming availability is listed by country on the movie page once an official platform is announced.',
-      },
-      {
-        q: 'Who is in the Khalnayok cast?',
-        a: 'The cast list is pulled from TMDB and shown on the movie page.',
-      },
-    ],
-    related: ['movies-hindi-new', 'action-movies', 'upcoming-movies', 'dhurandhar-the-revenge'],
-  },
 ];
 
 /** Lookup by slug. */
@@ -1448,11 +1303,6 @@ export const POPULAR_SEARCHES: Array<{ label: string; href: string }> = [
   { label: 'Mutiny', href: '/collections/mutiny' },
   { label: 'Obsession', href: '/collections/obsession' },
   { label: 'Avengers: Doomsday', href: '/collections/avengers-doomsday' },
-  { label: 'Toy Story 5', href: '/collections/toy-story-5' },
-  { label: 'Dhurandhar: The Revenge', href: '/collections/dhurandhar-the-revenge' },
-  { label: 'Ramayana: Part 1', href: '/collections/ramayana-part-1' },
-  { label: 'Jailer 2', href: '/collections/jailer-2' },
-  { label: 'Khalnayok', href: '/collections/khalnayok' },
 ];
 
 /** A smaller, curated subset for the always-visible footer. */
@@ -1577,11 +1427,6 @@ export const SEARCH_TERM_GROUPS: Array<{ label: string; terms: SearchTermLink[] 
       { phrase: 'Mutiny', href: '/collections/mutiny', slug: 'mutiny' },
       { phrase: 'Obsession', href: '/collections/obsession', slug: 'obsession' },
       { phrase: 'Avengers: Doomsday', href: '/collections/avengers-doomsday', slug: 'avengers-doomsday' },
-      { phrase: 'Toy Story 5', href: '/collections/toy-story-5', slug: 'toy-story-5' },
-      { phrase: 'Dhurandhar: The Revenge', href: '/collections/dhurandhar-the-revenge', slug: 'dhurandhar-the-revenge' },
-      { phrase: 'Ramayana: Part 1', href: '/collections/ramayana-part-1', slug: 'ramayana-part-1' },
-      { phrase: 'Jailer 2', href: '/collections/jailer-2', slug: 'jailer-2' },
-      { phrase: 'Khalnayok', href: '/collections/khalnayok', slug: 'khalnayok' },
     ],
   },
 ];

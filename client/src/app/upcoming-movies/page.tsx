@@ -14,11 +14,11 @@ import { SITE_URL } from '@/utils/sitemap';
 
 const SLUG = 'upcoming-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Upcoming Movies 2026/2027 — Expected Release Dates, Cast & Where to Watch';
+const HEADING = 'Upcoming Movies — 2026 & 2027 Release Radar';
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Upcoming Movies 2026/2027 — Expected Release Dates, Cast & Where to Watch | MovieVerse Pro',
-  description: 'Track upcoming movies for 2026 and 2027, including The Odyssey, Avengers: Doomsday, Spider-Man: Brand New Day, Avengers: Secret Wars and Shrek 5. Expected release dates, cast and where to watch.',
+  title: 'Upcoming Movies 2026 & 2027 — Release Dates & Trailers | MovieVerse Pro',
+  description: 'Track upcoming movies for 2026 and 2027, including The Odyssey, Avengers: Doomsday and Spider-Man: Brand New Day. Trailers and release details on MovieVerse Pro.',
   keywords: ['upcoming movies', 'upcoming movies 2026', 'upcoming movies 2027', 'new movie releases', 'movie release dates', 'movies coming soon', 'most anticipated movies 2027'],
 };
 
@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildCategoryMetadata({
     title: CONFIG.title,
     description: CONFIG.description,
+    keywords: CONFIG.keywords,
     canonicalPath: CANONICAL_PATH,
     heading: HEADING,
     breadcrumbLabel: 'Upcoming Movies',

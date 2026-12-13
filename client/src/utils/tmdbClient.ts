@@ -293,16 +293,11 @@ export const fetchTMDBMovieDetail = async (idOrSlug: string) => {
       trailerUrl: youtubeUrl,
       videoUrl: youtubeUrl,
       releaseYear: data.release_date ? parseInt(data.release_date.split('-')[0]) : 2024,
-      releaseDate: data.release_date || null,
-      status: data.status || '',
-      tagline: data.tagline || '',
       runtimeMinutes: data.runtime || 128,
       ratingAverage: Math.round((data.vote_average || 8.0) * 10) / 10,
       ratingCount: data.vote_count || 1200,
       country: data.production_countries?.[0]?.name || 'United States',
-      productionCompanies: data.production_companies?.map((c: any) => c.name).filter(Boolean) || [],
       genres: data.genres?.map((g: any) => g.name) || ['Action', 'Sci-Fi'],
-      credits: data.credits || {},
     };
   } catch (err) {
     console.error('TMDB Direct Detail Fallback error:', err);
@@ -316,12 +311,9 @@ export const fetchTMDBTvShowDetail = async (idOrSlug: string) => {
     if (!extractedTmdbId || isNaN(Number(extractedTmdbId))) return null;
     const targetId = extractedTmdbId;
 
-    const res = await fetchWithTimeout(`${TMDB_BASE_URL}/tv/${targetId}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos`);
+    const res = await fetchWithTimeout(`${TMDB_BASE_URL}/tv/${targetId}?api_key=${TMDB_API_KEY}`);
     const data = await res.json();
     if (!data || !data.id) return null;
-
-    const videos = data.videos?.results || [];
-    const trailer = videos.find((v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
 
     return {
       _id: data.id.toString(),
@@ -331,17 +323,15 @@ export const fetchTMDBTvShowDetail = async (idOrSlug: string) => {
       storyline: data.overview || 'No storyline available.',
       posterUrl: data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : '',
       bannerUrl: data.backdrop_path ? `${TMDB_IMAGE_ORIGINAL}${data.backdrop_path}` : '',
-      trailerUrl: trailer?.key ? `https://www.youtube.com/embed/${trailer.key}` : 'https://www.youtube.com/embed/YoHD9XEInc0',
+      trailerUrl: 'https://www.youtube.com/embed/YoHD9XEInc0',
       firstAirYear: data.first_air_date ? parseInt(data.first_air_date.split('-')[0]) : 2024,
-      firstAirDate: data.first_air_date || null,
-      status: data.status || 'Returning Series',
       numberOfSeasons: data.number_of_seasons || 1,
       numberOfEpisodes: data.number_of_episodes || 10,
       ratingAverage: Math.round((data.vote_average || 8.0) * 10) / 10,
       ratingCount: data.vote_count || 500,
       country: data.origin_country?.[0] || 'US',
+      status: data.status || 'Returning Series',
       genres: data.genres?.map((g: any) => g.name) || ['Action', 'Drama'],
-      credits: data.credits || {},
     };
   } catch (err) {
     console.error('TMDB TV Show Detail Fallback error:', err);

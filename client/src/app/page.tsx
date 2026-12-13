@@ -361,9 +361,9 @@ export default function Home() {
   // This page is a Client Component ('use client'), so Next.js Metadata API is not
   // available here; we apply meta tags via the DOM after hydration.
   useEffect(() => {
-    const title = 'MovieVerse Pro – Movies & TV Shows 2026/2027: Ratings, Cast & Where to Watch';
+    const title = 'MovieVerse Pro - Watch HD Movies & Latest Series Online';
     const description =
-      'Discover movies and TV shows releasing in 2026 and 2027. Explore ratings, cast, trailers, streaming platforms and where to watch in the USA, UK, India and Bangladesh.';
+      'Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 & 2025, trending series, and top-rated films.';
     const siteUrl = 'https://www.movieversepro.xyz/';
 
     document.title = title;
@@ -407,12 +407,12 @@ export default function Home() {
 
       {/* Static, crawlable H1 for search engines (visually hidden to preserve design). */}
       <h1 className="sr-only">
-        Movies &amp; TV Shows 2026/2027 – Ratings, Cast &amp; Where to Watch
+        MovieVerse Pro — Watch New Movies, Free Movies, Movies 2024 &amp; 2025 and TV Shows Online in HD
       </h1>
 
       {/* Visually-hidden keyword-rich introductory copy for SEO (first ~100 words). Zero visual impact. */}
       <p className="sr-only">
-        Find movies and TV shows from 2026 and 2027 with ratings, cast, trailers and where to watch in the USA, UK, India and Bangladesh. Explore Hollywood, Bollywood, South Indian and Bangladeshi cinema on MovieVerse Pro.
+        Watch the latest movies and TV shows online in HD on MovieVerse Pro. Stream free movies, new releases 2024 &amp; 2025, trending series, and top-rated films. Discover Hollywood, Bollywood, and regional cinema with fast streaming, subtitles, and no sign-up required.
       </p>
       
       {/* Cinematic 3D Hero */}
