@@ -45,28 +45,6 @@ export const Footer: React.FC = () => {
               </span>
             </div>
 
-            {/* Required TMDB + JustWatch attribution */}
-            <p className="text-[10px] leading-relaxed text-slate-500 max-w-md pt-1">
-              This product uses the{' '}
-              <a
-                href="https://www.themoviedb.org/"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-white"
-              >
-                TMDB API
-              </a>{' '}
-              but is not endorsed or certified by TMDB. Streaming availability data provided by{' '}
-              <a
-                href="https://www.justwatch.com/"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-white"
-              >
-                JustWatch
-              </a>
-              .
-            </p>
           </div>
 
           {/* Explore Links */}
