@@ -33,7 +33,6 @@ export interface SeoCollection {
   description: string;
   /** Crawlable body copy shown above the poster grid. */
   intro: string[];
-  keywords: string[];
   source: CollectionSource;
   faq: FaqItem[];
   /** Slugs of related collections, rendered as internal links. */
@@ -86,7 +85,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Looking for new movies to watch tonight? MovieVerse Pro keeps this page updated with the latest 2026 and 2027 releases, from Hollywood blockbusters and indie breakouts to international hits. Every poster opens a full movie page with the trailer, cast, ratings and streaming servers.',
       'Our catalog refreshes automatically through TMDB, so the titles below are genuinely new — not a stale list. Pick a film, check where to watch in your country, and stream in HD on mobile, tablet or desktop.',
     ],
-    keywords: ['new movies', 'new movies 2026', 'new movies 2027', 'latest movies', 'movies out now', 'watch new movies online', 'new movie releases'],
+
     source: { kind: 'now_playing' },
     faq: [
       {
@@ -115,7 +114,7 @@ export const COLLECTIONS: SeoCollection[] = [
       '2024 was a huge year for cinema, and this page collects the most popular movies of 2024 in one place. Sort through superhero spectacles, animated family films, horror surprises and prestige dramas, then stream the full movie in HD.',
       'Whether you missed a release in cinemas or want to rewatch a favourite, the 2024 movie library on MovieVerse Pro is free to browse and free to stream.',
     ],
-    keywords: ['movies 2024', '2024 movies', 'best movies 2024', 'new 2024 movies', 'watch 2024 movies online', 'movies of 2024', '2024 full movie'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -148,7 +147,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'This is your hub for movies of 2025. From long-awaited sequels to breakout originals, browse the 2025 release slate and jump straight into a full HD stream.',
       'The page is powered by live TMDB data, so as new 2025 films are announced and released they show up here automatically. Ratings, posters and storylines are included for every title.',
     ],
-    keywords: ['movies 2025', 'movies of 2025', 'new 2025 movies', '2025 movies', 'watch 2025 movies online', 'new releases 2025'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -181,7 +180,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Not every new release is worth two hours. This page filters recent cinema to the highest-rated films, so you spend less time scrolling and more time watching.',
       'Every entry has a strong audience score and a real release behind it. Open a poster to read the plot, check the runtime, and stream the full movie online.',
     ],
-    keywords: ['best new movies', 'best movies 2024', 'top rated new movies', 'best movies to watch', 'highly rated movies', 'best films 2025'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -219,7 +218,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Wondering what is out right now? This page lists films currently playing in cinemas and freshly available to stream, so you always know what the buzz is about.',
       'Tap any title to open its detail page, watch the trailer, and start the full movie in HD. It is the fastest way to answer "what should we watch tonight?"',
     ],
-    keywords: ['movies out now', 'movies that are out', 'what movies are out', 'movies playing now', 'currently playing movies', 'watch movies now'],
+
     source: { kind: 'now_playing' },
     faq: [
       {
@@ -248,7 +247,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'The biggest films are often the ones you have to wait for. This release radar collects upcoming movies with confirmed dates, teaser trailers, cast lists and everything we know so far.',
       'Bookmark this page — it updates as new trailers and release dates drop. When a film finally arrives, its detail page will link straight to the stream.',
     ],
-    keywords: ['upcoming movies', 'upcoming movies 2025', 'upcoming movies 2026', 'new movie releases', 'movie release dates', 'movies coming soon'],
+
     source: { kind: 'upcoming' },
     faq: [
       {
@@ -277,7 +276,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Great cinema does not expire. This collection gathers old movies and beloved classics — the black-and-white dramas, golden-age musicals and genre-defining thrillers that still hold up today.',
       'Every film links to a full detail page with the story, cast and streaming options. Perfect for a nostalgic movie night or for discovering a classic you somehow missed.',
     ],
-    keywords: ['old movies', 'classic movies', 'old films', 'classic films online', 'watch old movies free', 'vintage movies', 'retro movies'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -312,7 +311,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'MovieVerse Pro is built around one idea: watching a movie should not require a subscription. This free movies page brings together popular films you can stream right now in HD.',
       'There is no paywall and no download step. Pick a film, choose a server, and the player starts. For more ways to browse, use the genre and language collections linked below.',
     ],
-    keywords: ['free movies', 'free movies online', 'watch movies free', 'free movie streaming', 'full movies free', 'free films', 'watch free movies in HD'],
+
     source: { kind: 'popular', media: 'movie' },
     faq: [
       {
@@ -341,7 +340,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Sometimes you just want to press play. This page is for exactly that: watching movies online free, without an account, without a credit card and without a long setup.',
       'Every movie opens in a clean HD player with server switching, subtitles where available, and resume support. Start with a popular title below or use search to find something specific.',
     ],
-    keywords: ['watch movies online free', 'watch movies online', 'free movie streaming', 'movies online free', 'stream movies free', 'watch full movies online'],
+
     source: { kind: 'popular', media: 'movie' },
     faq: [
       {
@@ -370,7 +369,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Searching for a reliable free movie website usually means wading through broken players and endless pop-ups. MovieVerse Pro takes a different approach: a fast, modern interface and a single HD player.',
       'This page explains what you get here — a large catalog, genre and language browsing, trailers, cast details and multi-server streaming — and links to the most popular free movie collections.',
     ],
-    keywords: ['free movie websites', 'free sites movies', 'website for free movies', 'best free movie sites', 'free streaming websites', 'watch movies free online'],
+
     source: { kind: 'popular', media: 'movie' },
     faq: [
       {
@@ -399,7 +398,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Decision fatigue is real. This page is a shortcut: a rolling list of movies worth watching right now, mixing crowd-pleasers with hidden gems.',
       'Skim the posters, check the ratings, and pick something. If nothing lands, jump into a genre collection — horror for a scare, comedy for a laugh, or romance for something softer.',
     ],
-    keywords: ['movies for watch', 'movies to watch', 'what to watch tonight', 'good movies to watch', 'movies to stream', 'watch movies tonight'],
+
     source: { kind: 'trending', media: 'movie', window: 'week' },
     faq: [
       {
@@ -430,7 +429,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Action cinema is the ultimate popcorn genre. This collection covers superhero showdowns, car chases, martial arts epics, heist thrillers and everything that goes boom.',
       'The list is sorted by popularity, so the biggest action hits rise to the top. Open any film for the trailer, cast and a full HD stream.',
     ],
-    keywords: ['action movies', 'actions movies', 'best action movies', 'watch action movies free', 'action films', 'action movie streaming'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -463,7 +462,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'From slow-burn psychological dread to full-on slasher chaos, this horror collection covers every flavour of fear. Turn the lights off, pick a title, and stream it free in HD.',
       'The grid is sorted by popularity, so you get current horror hits alongside modern classics. Each movie page includes the trailer, rating and streaming servers.',
     ],
-    keywords: ['horror movies', 'scary movies', 'horror films', 'watch horror movies free', 'best horror movies', 'horror streaming', 'scary films online'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -496,7 +495,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Scary movies are best shared — or watched alone with the volume up. This list leans into the most popular fear-fests audiences keep coming back to.',
       'Expect haunted houses, demonic possession, creepy kids and relentless killers. Every title links to a free HD stream and a trailer to set the mood.',
     ],
-    keywords: ['scary movies', 'scary films', 'best scary movies', 'scary movies to watch', 'watch scary movies free', 'terrifying movies'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -529,7 +528,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'A good comedy fixes a bad day. This collection brings together the funniest films streaming right now — buddy comedies, workplace chaos, rom-coms and absurdist gems.',
       'Sort through the posters and pick your vibe. Each movie page has the trailer and a free HD player, so you can test the comedy before committing.',
     ],
-    keywords: ['comedy movies', 'comedies movies', 'funny movies', 'watch comedy movies free', 'best comedy films', 'comedy streaming'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -562,7 +561,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Funny movies are the easiest genre to recommend and the hardest to get right. This page focuses on comedies with real staying power — the ones people quote for years.',
       'Whether you want slapstick, satire or a warm-hearted crowd-pleaser, there is something here. Pick a poster and start streaming free in HD.',
     ],
-    keywords: ['funny movies', 'funny films', 'best funny movies', 'funny movies to watch', 'watch funny movies free', 'hilarious movies'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -595,7 +594,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Romance is cinema at its most emotional. This collection gathers romantic dramas, sweeping period love stories and modern rom-coms, all streaming free in HD.',
       'Browse by poster, read the storyline, and pick the love story that fits your mood. Every movie page includes the trailer and a full-length stream.',
     ],
-    keywords: ['romance movies', 'romantic movies', 'romance in movies', 'love movies', 'watch romance movies free', 'romantic films', 'rom-coms'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -628,7 +627,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Animation is not just for kids. This collection spans Pixar-style family adventures, hand-drawn classics, anime films and bold adult animation.',
       'The grid is popularity-sorted, so you get both current animated hits and enduring favourites. Every title links to a free HD stream.',
     ],
-    keywords: ['animated movies', 'animation movies', 'watch animated movies free', 'best animated films', 'cartoon movies', 'anime movies'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -661,7 +660,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Zombie movies combine survival tension with social commentary — and sometimes a lot of dark humour. This collection tracks the best undead films on TMDB.',
       'Expect outbreaks, sieges, road trips and the walking dead in every form. Each title opens a full movie page with a trailer and a free HD stream.',
     ],
-    keywords: ['movies zombies', 'zombie movies', 'zombie films', 'watch zombie movies free', 'best zombie movies', 'undead movies'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -696,7 +695,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Tollywood is one of the most exciting film industries in the world, and this page brings its biggest Telugu releases together in one place.',
       'From mass action spectacles to emotional family dramas, browse the posters and stream in HD. The collection updates automatically as new Telugu films are released.',
     ],
-    keywords: ['tollywood movies', 'telugu movies', 'watch telugu movies free', 'new telugu movies', 'tollywood films', 'telugu cinema online'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -729,7 +728,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Bollywood keeps delivering spectacle, music and emotion, and this page tracks the newest Hindi films worth watching.',
       'Browse the latest releases by popularity, open a movie page for the story and cast, and stream in HD. New titles are added automatically as they release.',
     ],
-    keywords: ['movies hindi new', 'new hindi movies', 'hindi movies', 'bollywood movies', 'watch hindi movies free', 'latest bollywood films'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -762,7 +761,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Tamil cinema blends fierce action with strong storytelling, and this collection keeps up with the newest Kollywood releases.',
       'Use the posters to find something that fits your mood, then stream the full movie in HD. The list is generated from live TMDB data and refreshes automatically.',
     ],
-    keywords: ['movies tamil new', 'new tamil movies', 'tamil movies', 'kollywood movies', 'watch tamil movies free', 'latest tamil films'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -795,7 +794,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'New Telugu movies arrive thick and fast, so this page focuses specifically on the newest releases rather than all-time classics.',
       'Sorted by release date, it is the quickest way to see what Tollywood has just put out. Open a title and stream the full movie in HD.',
     ],
-    keywords: ['new telugu movies', 'movies full telugu', 'latest telugu movies', 'telugu movie releases', 'watch new telugu movies', 'tollywood new releases'],
+
     source: {
       kind: 'discover',
       media: 'movie',
@@ -835,7 +834,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Sometimes a two-hour movie is not enough. This TV hub collects the most popular series right now, from prestige dramas to genre thrillers and comfort sitcoms.',
       'Pick a show, open its page, and choose a season and episode to start streaming. Episode lists, overviews and ratings are all included.',
     ],
-    keywords: ['to watch tv shows', 'tv shows', 'watch tv shows online', 'tv series', 'watch series free', 'popular tv shows', 'tv shows streaming'],
+
     source: { kind: 'popular', media: 'tv' },
     faq: [
       {
@@ -864,7 +863,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Netflix has defined modern television, and this page collects its most popular series in one browsable grid. From crime sagas to sci-fi epics and reality guilty pleasures.',
       'Open any show to see seasons, episodes and ratings. If you are looking for a specific Netflix title, the search bar finds it instantly.',
     ],
-    keywords: ['great tv shows on netflix', 'netflix tv shows', 'netflix series', 'best netflix shows', 'watch netflix series free', 'netflix originals'],
+
     source: {
       kind: 'discover',
       media: 'tv',
@@ -897,7 +896,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Game of Thrones remains one of the most-watched fantasy series ever made. This page brings together all eight seasons so you can start from the beginning or revisit Westeros.',
       'Open the show page to browse seasons, read episode overviews and pick up where you left off. If you are searching for where to watch Game of Thrones free, the streaming servers are linked from each episode.',
     ],
-    keywords: ['where watch game of thrones', 'where watch game of thrones free', 'game of thrones streaming', 'watch game of thrones online', 'game of thrones all seasons', 'got free streaming'],
+
     source: { kind: 'search', media: 'tv', query: 'Game of Thrones' },
     faq: [
       {
@@ -926,7 +925,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Squid Game became a worldwide phenomenon for its brutal games and sharp social commentary. This page collects the series so you can stream it from the first episode.',
       'Open the show page to browse seasons and episodes. Whether you are a first-time viewer or rewatching the games, everything is one click away.',
     ],
-    keywords: ['squid game streaming', 'watch squid game online', 'squid game all seasons', 'squid game free streaming', 'squid game episodes', 'squid game season 2'],
+
     source: { kind: 'search', media: 'tv', query: 'Squid Game' },
     faq: [
       {
@@ -955,7 +954,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Squid Game 2 è tornato e la seconda stagione ha riacceso la febbre per la serie coreana. Qui puoi trovare la stagione completa, gli episodi e tutte le informazioni sulla trama.',
       'Apri la pagina della serie per scegliere la stagione e l\'episodio. Lo streaming è disponibile in HD su desktop e mobile, con sottotitoli dove disponibili. Se cerchi "Squid Game 2 streaming italiano", questa è la pagina di riferimento.',
     ],
-    keywords: ['squid game 2 streaming italiano', 'squid game 2 italiano', 'guarda squid game 2', 'squid game stagione 2 streaming', 'squid game 2 episodi', 'squid game streaming ita'],
+
     source: { kind: 'search', media: 'tv', query: 'Squid Game' },
     faq: [
       {
@@ -986,7 +985,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Christopher Nolan\'s The Odyssey is one of the most anticipated films in years, bringing Homer\'s epic poem to the big screen with a star-studded cast and IMAX-scale production.',
       'This page tracks the film\'s trailer, cast, release information and streaming availability. As soon as a full stream is available, it will be linked here.',
     ],
-    keywords: ['The Odyssey', 'The Odyssey movie', 'The Odyssey 2026', 'Christopher Nolan The Odyssey', 'watch The Odyssey online', 'The Odyssey trailer'],
+
     source: { kind: 'search', media: 'movie', query: 'The Odyssey', year: 2026 },
     faq: [
       {
@@ -1015,7 +1014,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Heart of the Beast is a survival thriller that pits its characters against the wilderness and their own limits. This spotlight page gathers the trailer, cast and streaming details in one place.',
       'Use the results below to open the movie page, read the full storyline and check viewing options. The page updates automatically as new information is published.',
     ],
-    keywords: ['Heart of the Beast', 'Heart of the Beast movie', 'watch Heart of the Beast online', 'Heart of the Beast trailer', 'Heart of the Beast streaming'],
+
     source: { kind: 'search', media: 'movie', query: 'Heart of the Beast' },
     faq: [
       {
@@ -1044,7 +1043,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Spider-Man: Brand New Day marks the next chapter for Peter Parker in the Marvel Cinematic Universe. This page tracks the trailer, cast rumours, release date and streaming news.',
       'Open the movie results to see the official details as they are published. When the film is available to stream, the HD player will be linked here.',
     ],
-    keywords: ['Spider-Man Brand New Day', 'Spider Man Brand New Day', 'Spider-Man Brand New Day trailer', 'Spider-Man Brand New Day streaming', 'Spider-Man 4', 'watch Spider-Man Brand New Day'],
+
     source: { kind: 'search', media: 'movie', query: 'Spider-Man Brand New Day' },
     faq: [
       {
@@ -1073,7 +1072,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Resident Evil turned a survival-horror game into a long-running film franchise full of biohazards, zombies and over-the-top action. This page collects the films in one place.',
       'Pick an entry from the results and stream it free in HD. For more undead action, the zombie movies collection is a natural next stop.',
     ],
-    keywords: ['Resident Evil', 'Resident Evil movie', 'watch Resident Evil online', 'Resident Evil streaming', 'Resident Evil films', 'Resident Evil free movie'],
+
     source: { kind: 'search', media: 'movie', query: 'Resident Evil' },
     faq: [
       {
@@ -1102,7 +1101,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Home Alone is a holiday institution. Kevin McCallister, two bumbling burglars and a house full of improvised traps have kept families laughing for decades.',
       'This page gathers the Home Alone films so you can stream the original or revisit the sequels. Perfect for a Christmas movie night.',
     ],
-    keywords: ['Home Alone', 'Home Alone movie', 'watch Home Alone online', 'Home Alone streaming', 'Home Alone free', 'Home Alone Christmas movie'],
+
     source: { kind: 'search', media: 'movie', query: 'Home Alone' },
     faq: [
       {
@@ -1131,7 +1130,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'The Ballad of Songbirds & Snakes takes the Hunger Games saga back to its beginnings, following a young Coriolanus Snow and the tenth Hunger Games.',
       'This spotlight page links to the film\'s trailer, cast and full streaming options. It is the best starting point if you are searching for the prequel by its full title.',
     ],
-    keywords: ['The Hunger Games The Ballad of Songbirds & Snakes', 'Hunger Games Ballad of Songbirds and Snakes', 'watch Ballad of Songbirds and Snakes online', 'Hunger Games prequel', 'Ballad of Songbirds and Snakes streaming'],
+
     source: { kind: 'search', media: 'movie', query: 'The Hunger Games: The Ballad of Songbirds & Snakes' },
     faq: [
       {
@@ -1160,7 +1159,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Mutiny is an action thriller built around betrayal and survival. This page gathers the film\'s results, trailer and streaming details in one place.',
       'Use the posters below to open the movie page and check availability. If you enjoy tense, high-stakes thrillers, the action collection is a good follow-up.',
     ],
-    keywords: ['Mutiny', 'Mutiny movie', 'watch Mutiny online', 'Mutiny streaming', 'Mutiny trailer', 'Mutiny film'],
+
     source: { kind: 'search', media: 'movie', query: 'Mutiny' },
     faq: [
       {
@@ -1189,7 +1188,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Obsession is a psychological thriller about desire, control and the dangerous places they lead. This page collects the film\'s details so you can find the right version quickly.',
       'Open a result to read the synopsis and check streaming options. If you want more tension after the credits, browse the horror and thriller collections.',
     ],
-    keywords: ['Obsession', 'Obsession movie', 'watch Obsession online', 'Obsession streaming', 'Obsession trailer', 'Obsession film'],
+
     source: { kind: 'search', media: 'movie', query: 'Obsession' },
     faq: [
       {
@@ -1218,7 +1217,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Avengers: Doomsday brings Doctor Doom into the spotlight and reunites Earth\'s Mightiest Heroes for one of the biggest MCU events yet. This page tracks the trailer, cast and release details.',
       'Open the movie results to see official information as it is published. Once the film is available to stream, the HD player will be linked here.',
     ],
-    keywords: ['Avengers Doomsday', 'Avengers: Doomsday', 'Avengers Doomsday trailer', 'Avengers Doomsday streaming', 'Avengers 5', 'watch Avengers Doomsday online'],
+
     source: { kind: 'search', media: 'movie', query: 'Avengers: Doomsday' },
     faq: [
       {
@@ -1247,7 +1246,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Toy Story 5 brings Woody, Buzz Lightyear and the rest of the gang back for another adventure. This page tracks the expected release date, confirmed cast, trailers and streaming plans as they are announced.',
       'Release dates and provider information can change. We label unconfirmed dates as "Expected Release Date" and update this page automatically when TMDB receives new data.',
     ],
-    keywords: ['Toy Story 5', 'Toy Story 5 release date', 'Toy Story 5 cast', 'Toy Story 5 trailer', 'Toy Story 5 where to watch'],
+
     source: { kind: 'search', media: 'movie', query: 'Toy Story 5' },
     faq: [
       {
@@ -1276,7 +1275,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Dhurandhar: The Revenge continues one of Indian cinema\'s most talked-about action stories. This page follows the OTT release date, Hindi and regional versions, cast and streaming partner announcements.',
       'Indian streaming dates often move, so we mark unconfirmed information clearly. Bookmark this page for the latest OTT update and where-to-watch links.',
     ],
-    keywords: ['Dhurandhar The Revenge', 'Dhurandhar The Revenge OTT release date', 'Dhurandhar The Revenge cast', 'Dhurandhar The Revenge where to watch', 'Dhurandhar box office'],
+
     source: { kind: 'search', media: 'movie', query: 'Dhurandhar' },
     faq: [
       {
@@ -1305,7 +1304,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Ramayana: Part 1 is one of the biggest Indian productions in development, bringing the epic to the big screen across multiple parts. This page tracks the expected release date, cast and official streaming plans.',
       'As with every large production, dates can shift. We label unconfirmed information as an expected release date and update the page when the studio confirms details.',
     ],
-    keywords: ['Ramayana Part 1', 'Ramayana Part 1 release date', 'Ramayana Part 1 cast', 'Ramayana movie where to watch', 'Ramayana Part 1 OTT'],
+
     source: { kind: 'search', media: 'movie', query: 'Ramayana' },
     faq: [
       {
@@ -1334,7 +1333,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Jailer 2 continues the Tamil action franchise with a returning star cast and a new streaming window. This page tracks the OTT release date, Hindi-dubbed version and where to watch by country.',
       'South Indian films often arrive on different platforms by language. Use the India tab for the official Tamil and Hindi streaming options.',
     ],
-    keywords: ['Jailer 2', 'Jailer 2 OTT release date', 'Jailer 2 cast', 'Jailer 2 where to watch', 'Jailer 2 Hindi dubbed'],
+
     source: { kind: 'search', media: 'movie', query: 'Jailer' },
     faq: [
       {
@@ -1363,7 +1362,7 @@ export const COLLECTIONS: SeoCollection[] = [
       'Khalnayok is generating strong search interest across India and the diaspora. This page collects the confirmed cast, release window and streaming updates in one place.',
       'Use the country tabs on the movie page to compare where the film is available legally in India, the USA, UK and Bangladesh.',
     ],
-    keywords: ['Khalnayok', 'Khalnayok cast', 'Khalnayok release date', 'Khalnayok where to watch', 'Khalnayok OTT'],
+
     source: { kind: 'search', media: 'movie', query: 'Khalnayok' },
     faq: [
       {

@@ -46,6 +46,9 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'MovieVerse Pro',
   url: 'https://www.movieversepro.xyz/',
+  alternates: {
+    canonical: 'https://www.movieversepro.xyz',
+  },
   description: 'Discover 2026-2027 movies and TV shows on MovieVersePro with ratings, cast, genres, trailers and where to watch in the USA, UK, India and Bangladesh.',
   potentialAction: {
     '@type': 'SearchAction',
