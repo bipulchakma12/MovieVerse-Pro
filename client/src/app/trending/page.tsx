@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Film, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Film, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MovieItem } from '@/components/MovieCard';
+import { MediaPosterCard } from '@/components/MediaPosterCard';
 import JsonLd from '@/components/JsonLd';
 
 export default function MoviesPage() {
@@ -197,63 +197,28 @@ export default function MoviesPage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
-              {movies.map((movie, index) => {
-                return (
-                  <article key={movie._id || movie.slug}>
-                    <Link
-                      href={`/movie/${movie.slug || movie._id}`}
-                      title={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
-                      aria-label={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
-                      className="media-card group flex flex-col space-y-2 rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border p-1.5 sm:p-2 shadow-md hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300"
-                    >
-                      <div className="relative aspect-[2/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-900">
-                        <img
-                          src={movie.posterUrl ? movie.posterUrl.replace('/original/', '/w342/') : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=342&q=80'}
-                          alt={`${movie.title} (${movie.releaseYear || 2024}) Official Movie Poster`}
-                          width={342}
-                          height={513}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                          loading={index < 6 ? 'eager' : 'lazy'}
-                          fetchPriority={index < 6 ? 'high' : 'low'}
-                          decoding="async"
-                        />
-
-                  {/* Movie Type Badge */}
-                  <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider bg-rose-600/90 backdrop-blur-md flex items-center gap-1 shadow-md">
-                    <Film className="w-2.5 h-2.5" /> Movie
-                  </div>
-
-                  {/* Green HD Badge */}
-                  <div className="absolute top-1.5 right-1.5 px-1.5 sm:px-2 py-0.5 rounded-md bg-[#00e054] text-black font-black text-[9px] sm:text-[10px] tracking-wider shadow-md">
-                    HD
-                  </div>
-
-                  {/* Hover Play Icon Overlay */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-600/50 transform scale-75 group-hover:scale-100 transition-transform duration-200">
-                      <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current ml-0.5" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-1">
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1 group-hover:text-rose-500 transition-colors">
-                    {movie.title}
-                  </h3>
-                  <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                    <span>{movie.releaseYear || 2024}</span>
-                    <span className="flex items-center gap-0.5 text-amber-400 font-bold">
-                      <Star className="w-3 h-3 fill-amber-400" />
-                      <span>{movie.ratingAverage > 0 ? movie.ratingAverage.toFixed(1) : '8.0'}</span>
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </article>
-            );
-          })}
-        </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-5">
+              {movies.map((movie, index) => (
+                <article key={movie._id || movie.slug} className="h-full">
+                  <MediaPosterCard
+                    href={`/movie/${movie.slug || movie._id}`}
+                    title={movie.title}
+                    posterUrl={movie.posterUrl}
+                    rating={movie.ratingAverage}
+                    year={movie.releaseYear || 2024}
+                    meta={
+                      movie.runtimeMinutes
+                        ? `${movie.runtimeMinutes} min`
+                        : null
+                    }
+                    type="movie"
+                    linkTitle={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
+                    ariaLabel={`Watch ${movie.title} (${movie.releaseYear || 2024}) HD Movie Online`}
+                    eager={index < 6}
+                  />
+                </article>
+              ))}
+            </div>
       )}
       </section>
       </div>

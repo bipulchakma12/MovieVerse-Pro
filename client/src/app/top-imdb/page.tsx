@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import JsonLd from '@/components/JsonLd';
+import { MediaPosterCard } from '@/components/MediaPosterCard';
 import { MOVIE_GENRE_MAP, TMDB_API_KEY, TMDB_BASE_URL } from '@/utils/tmdbClient';
 
 const SITE_URL = 'https://www.movieversepro.xyz';
-const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w342';
 
 interface TopImdbMovie {
   id: number;
@@ -225,58 +224,28 @@ export default async function TopImdbPage({ searchParams }: TopImdbPageProps) {
         {movies.length > 0 ? (
           <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {movies.map((movie, index) => (
-              <li key={movie.id} className="group">
-                <Link
+              <li key={movie.id} className="group h-full">
+                <MediaPosterCard
                   href={`/movie/${movie.id}`}
-                  className="block h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] transition-colors hover:border-rose-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                >
-                  <div className="relative aspect-[2/3] w-full bg-slate-800">
-                    {movie.poster_path ? (
-                      <Image
-                        src={`${TMDB_IMAGE_BASE}${movie.poster_path}`}
-                        alt={`${movie.title} poster`}
-                        width={342}
-                        height={513}
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div
-                        className="flex h-full w-full items-center justify-center text-3xl text-slate-500"
-                        aria-hidden="true"
-                      >
-                        🎬
-                      </div>
-                    )}
-
-                    {/* Rank badge */}
-                    <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-black text-white">
-                      #{index + 1}
-                    </span>
-
-                    {/* Rating badge */}
-                    {movie.vote_average > 0 && (
-                      <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">
-                        ★ {movie.vote_average.toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-2">
-                    <h2 className="text-xs font-bold text-white line-clamp-2">
-                      {movie.title}
-                    </h2>
-                    <p className="mt-1 text-[10px] text-slate-400">
-                      {movie.release_date
-                        ? movie.release_date.slice(0, 4)
-                        : '—'}
-                      {movie.vote_count > 0
-                        ? ` · ${movie.vote_count.toLocaleString('en-US')} votes`
-                        : ''}
-                    </p>
-                  </div>
-                </Link>
+                  title={movie.title}
+                  posterUrl={
+                    movie.poster_path
+                      ? `https://image.tmdb.org/t/p/w342${movie.poster_path}`
+                      : null
+                  }
+                  rating={movie.vote_average}
+                  year={movie.release_date ? movie.release_date.slice(0, 4) : null}
+                  meta={
+                    movie.vote_count > 0
+                      ? `${movie.vote_count.toLocaleString('en-US')} votes`
+                      : null
+                  }
+                  type="movie"
+                  rank={index + 1}
+                  ariaLabel={`View ${movie.title} — rank #${index + 1} on Top IMDb`}
+                  linkTitle={`${movie.title} — ${movie.vote_average.toFixed(1)}/10`}
+                  eager={index < 6}
+                />
               </li>
             ))}
           </ul>
