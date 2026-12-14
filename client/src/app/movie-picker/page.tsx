@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/movie-picker` },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   openGraph: {
+    images: [
+      {
+        url: "https://www.movieversepro.xyz/og-default.svg",
+        width: 1200,
+        height: 630,
+        alt: "MovieVerse Pro - Movie Ratings, Cast & Where to Watch",
+      },
+    ],
     title,
     description,
     url: `${SITE_URL}/movie-picker`,
@@ -51,7 +59,7 @@ const faqs = [
 
 export default function MoviePickerPage() {
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: 'Home', path: '/' },
@@ -128,6 +136,6 @@ export default function MoviePickerPage() {
         Recommendations use TMDB discover data. Streaming availability data provided by JustWatch. This product is not
         endorsed or certified by TMDB.
       </p>
-    </main>
+    </div>
   );
 }

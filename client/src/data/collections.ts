@@ -306,10 +306,10 @@ export const COLLECTIONS: SeoCollection[] = [
     title: 'Free Movies 2026/2027 — Where to Watch New Releases Online | MovieVerse Pro',
     heading: 'Free Movies 2026/2027 — Where to Watch New Releases Online',
     description:
-      'Watch free movies online in full HD. Stream full-length 2026 and 2027 releases across every genre, then compare official streaming options by country on MovieVerse Pro.',
+      'Stream 2026 and 2027 releases in full HD — no subscription required. Compare official streaming options by country and find where to watch in the USA, UK, India and Bangladesh on MovieVerse Pro.',
     intro: [
-      'MovieVerse Pro is built around one idea: watching a movie should not require a subscription. This free movies page brings together popular films you can stream right now in HD.',
-      'There is no paywall and no download step. Pick a film, choose a server, and the player starts. For more ways to browse, use the genre and language collections linked below.',
+      'MovieVerse Pro is built around the idea that watching a movie should not require a subscription. This page gathers popular films you can stream right now in HD.',
+      'Every title includes ratings, cast information, release dates and country-specific streaming options. Pick a film, check where it is available in your region, and start watching instantly.',
     ],
 
     source: { kind: 'popular', media: 'movie' },
@@ -332,13 +332,13 @@ export const COLLECTIONS: SeoCollection[] = [
   {
     slug: 'watch-movies-online-free',
     group: 'free',
-    title: 'Watch Movies Online Free — HD Streaming, No Sign-Up | MovieVerse Pro',
+    title: 'Watch Movies Online Free — HD Streaming | MovieVerse Pro',
     heading: 'Watch Movies Online Free in HD',
     description:
-      'Watch movies online free in HD with no sign-up. Stream blockbusters, new releases and classics instantly on MovieVerse Pro.',
+      'Stream blockbusters, new releases and classics instantly in HD. Every title includes ratings, cast information and where to watch by country on MovieVerse Pro.',
     intro: [
-      'Sometimes you just want to press play. This page is for exactly that: watching movies online free, without an account, without a credit card and without a long setup.',
-      'Every movie opens in a clean HD player with server switching, subtitles where available, and resume support. Start with a popular title below or use search to find something specific.',
+      'Sometimes you just want to press play. This page is for exactly that: watching movies online in HD without an account or long setup.',
+      'Every title includes ratings, cast details and country-specific streaming options. Start with a popular title below or use search to find something specific — all playback is in built-in HD player.',
     ],
 
     source: { kind: 'popular', media: 'movie' },
@@ -361,13 +361,13 @@ export const COLLECTIONS: SeoCollection[] = [
   {
     slug: 'free-movie-websites',
     group: 'free',
-    title: 'Free Movie Websites — Best Place to Stream Free | MovieVerse Pro',
+    title: 'Free Movie Websites — Stream Full Movies in HD | MovieVerse Pro',
     heading: 'Free Movie Websites — Where to Stream Free',
     description:
-      'Looking for free movie websites? MovieVerse Pro streams full movies in HD with a clean player, no sign-up and a huge TMDB-powered catalog.',
+      'MovieVerse Pro streams full movies in HD with a clean player and a huge TMDB-powered catalog. Every title includes ratings, cast details and where to watch by country.',
     intro: [
       'Searching for a reliable free movie website usually means wading through broken players and endless pop-ups. MovieVerse Pro takes a different approach: a fast, modern interface and a single HD player.',
-      'This page explains what you get here — a large catalog, genre and language browsing, trailers, cast details and multi-server streaming — and links to the most popular free movie collections.',
+      'This page explains what you get here — a large catalog, genre and language browsing, trailers, cast details and multi-server streaming — and links to the most popular free movie collections. Every title includes country-specific streaming options and ratings to help you choose.',
     ],
 
     source: { kind: 'popular', media: 'movie' },

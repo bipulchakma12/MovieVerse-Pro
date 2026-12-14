@@ -1,4 +1,7 @@
-export const TMDB_API_KEY = '6e7c00461b0e03333f481d7c61800e3d';
+// Prefer the environment variable when it is configured, otherwise fall back to
+// the project's public TMDB key so every list page keeps working in production.
+export const TMDB_API_KEY =
+  process.env.NEXT_PUBLIC_TMDB_API_KEY || '6e7c00461b0e03333f481d7c61800e3d';
 export const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 export const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
 export const TMDB_IMAGE_ORIGINAL = 'https://image.tmdb.org/t/p/w1280';

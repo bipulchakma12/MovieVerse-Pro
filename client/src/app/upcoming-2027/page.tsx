@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: `${SITE_URL}/upcoming-2027` },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-  openGraph: { title, description, url: `${SITE_URL}/upcoming-2027`, siteName: 'MovieVerse Pro', type: 'website' },
+  openGraph: { title, description, url: `${SITE_URL}/upcoming-2027`, siteName: 'MovieVerse Pro', type: 'website', images: [{ url: "https://www.movieversepro.xyz/og-default.svg", width: 1200, height: 630, alt: "MovieVerse Pro - Movie Ratings, Cast & Where to Watch" }] },
   twitter: { card: 'summary_large_image', title, description },
 };
 
@@ -41,7 +41,7 @@ const faqs = [
 
 export default function Upcoming2027HubPage() {
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: 'Home', path: '/' },
@@ -196,6 +196,6 @@ export default function Upcoming2027HubPage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

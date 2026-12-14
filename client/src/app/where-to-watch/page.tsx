@@ -7,7 +7,7 @@ import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd, buildFaqJsonLd } from
 import { SITE_URL } from '@/utils/sitemap';
 import { WATCH_COUNTRIES } from '@/utils/watchProviders';
 
-const title = 'Where to Watch Movies & TV Shows by Country (2026/2027) | MovieVerse Pro';
+const title = 'Where to Watch Movies & TV by Country | MovieVerse Pro';
 const description =
   'Find where to watch movies and TV shows in the USA, UK, India and Bangladesh. Compare Netflix, Prime Video, Disney+, JioHotstar, Sky and local platforms for 2026/2027 releases.';
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/where-to-watch' },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-  openGraph: { title, description, url: `${SITE_URL}/where-to-watch`, siteName: 'MovieVerse Pro', type: 'website' },
+  openGraph: { title, description, url: `${SITE_URL}/where-to-watch`, siteName: 'MovieVerse Pro', type: 'website', images: [{ url: "https://www.movieversepro.xyz/og-default.svg", width: 1200, height: 630, alt: "MovieVerse Pro - Movie Ratings, Cast & Where to Watch" }] },
   twitter: { card: 'summary_large_image', title, description },
 };
 
@@ -41,7 +41,7 @@ const faqs = [
 
 export default function WhereToWatchIndexPage() {
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-3 pb-16 pt-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: 'Home', path: '/' },
@@ -138,6 +138,6 @@ export default function WhereToWatchIndexPage() {
         This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided
         by JustWatch.
       </p>
-    </main>
+    </div>
   );
 }

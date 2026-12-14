@@ -1,298 +1,321 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Tv, Filter, Star, Calendar, Layers, Loader2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 import JsonLd from '@/components/JsonLd';
-import { SITE_URL } from '@/utils/sitemap';
+import { TMDB_API_KEY, TMDB_BASE_URL } from '@/utils/tmdbClient';
+
+const SITE_URL = 'https://www.movieversepro.xyz';
+const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w342';
 
 interface TvShowItem {
-  _id: string;
-  tmdbId: string;
+  id: number;
   name: string;
-  slug: string;
-  posterUrl: string;
-  bannerUrl?: string;
-  ratingAverage: number;
-  vote_average?: number;
-  vote_count?: number;
-  firstAirYear: number;
-  numberOfSeasons?: number;
-  storyline?: string;
-  genres?: any[];
+  overview: string;
+  vote_average: number;
+  vote_count: number;
+  first_air_date: string | null;
+  poster_path: string | null;
 }
 
-export default function TvShowsPage() {
-  const [tvShows, setTvShows] = useState<TvShowItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedGenre, setSelectedGenre] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+interface TvResult {
+  shows: TvShowItem[];
+  totalCount: number;
+  failed: boolean;
+}
 
-  const genres = ['all', 'Action', 'Drama', 'Sci-Fi', 'Animation', 'Comedy', 'Crime', 'Mystery'];
+/** Genre ID mapping (TMDB TV genre IDs) */
+const TV_GENRE_ID_MAP: Record<string, number> = {
+  action: 10759,
+  drama: 18,
+  comedy: 35,
+  'sci-fi': 10765,
+  animation: 16,
+  crime: 80,
+  mystery: 9648,
+};
 
-  useEffect(() => {
-    setCurrentPage(1);
-    fetchTvShows(1);
-  }, [selectedGenre]);
+/** Reverse map: genre ID -> display name */
+const TV_GENRE_NAME_MAP: Record<number, string> = {
+  10759: 'Action',
+  18: 'Drama',
+  35: 'Comedy',
+  10765: 'Sci-Fi',
+  16: 'Animation',
+  80: 'Crime',
+  9648: 'Mystery',
+};
 
-  const fetchTvShows = async (pageNum = currentPage) => {
-    try {
-      setLoading(true);
-      const { fetchTMDBPopularTvShows } = await import('@/utils/tmdbClient');
-      
-      const queryParams = new URLSearchParams();
-      if (selectedGenre !== 'all') queryParams.append('genre', selectedGenre.toLowerCase());
-      queryParams.append('page', pageNum.toString());
-      queryParams.append('limit', '100');
+const TV_GENRE_ORDER = ['action', 'drama', 'comedy', 'sci-fi', 'animation', 'crime', 'mystery'];
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 600);
+/** Server Component: TV Shows Page */
+export const revalidate = 3600;
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-      const backendPromise = fetch(`${apiUrl}/tv?${queryParams.toString()}`, { signal: controller.signal })
-        .then(r => r.ok ? r.json() : null)
-        .catch(() => null);
+/**
+ * Fetch TV shows from TMDB server-side.
+ *
+ * `/tv/popular` does not accept `with_genres`, so a genre filter switches to
+ * `/discover/tv`. Failed requests are retried with `cache: 'no-store'` so an
+ * outage is never cached as an empty list.
+ */
+async function fetchTvShows(
+  page = 1,
+  genreId?: number
+): Promise<TvResult> {
+  const params = new URLSearchParams({
+    api_key: TMDB_API_KEY,
+    page: String(page),
+    language: 'en-US',
+    include_adult: 'false',
+  });
 
-      const tmdbPromise = fetchTMDBPopularTvShows(pageNum, selectedGenre, '');
+  let endpoint = `${TMDB_BASE_URL}/tv/popular`;
+  if (genreId) {
+    endpoint = `${TMDB_BASE_URL}/discover/tv`;
+    params.set('with_genres', String(genreId));
+    params.set('sort_by', 'popularity.desc');
+    params.set('vote_count.gte', '50');
+  }
 
-      const [backendRes, tmdbData] = await Promise.all([
-        backendPromise.finally(() => clearTimeout(timeoutId)),
-        tmdbPromise
-      ]);
+  const url = `${endpoint}?${params.toString()}`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-      if (backendRes?.success && Array.isArray(backendRes?.data) && backendRes.data.length > 0) {
-        setTvShows(backendRes.data);
-        setTotalPages(backendRes.pages || 1);
-        setTotalCount(backendRes.total || backendRes.data.length);
-      } else {
-        setTvShows(tmdbData);
-        setTotalPages(500);
-        setTotalCount(50000);
-      }
-    } catch (error) {
-      console.error('Failed to fetch TV shows:', error);
-    } finally {
-      setLoading(false);
+  try {
+    let response = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: 3600 },
+    });
+
+    if (!response.ok) {
+      response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
     }
-  };
 
-  const handlePageChange = (newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
-      fetchTvShows(newPage);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!response.ok) {
+      console.error('TMDB TV fetch failed', {
+        status: response.status,
+        statusText: response.statusText,
+        genreId,
+      });
+      return { shows: [], totalCount: 0, failed: true };
     }
+
+    const data = await response.json();
+    const shows: TvShowItem[] = (data.results || [])
+      .slice(0, 20)
+      .map((s: any) => ({
+        id: s.id,
+        name: s.name || 'Unknown Show',
+        overview: s.overview || '',
+        vote_average: s.vote_average || 0,
+        vote_count: s.vote_count || 0,
+        first_air_date: s.first_air_date || null,
+        poster_path: s.poster_path || null,
+      }));
+
+    return {
+      shows,
+      totalCount: data.total_results || shows.length,
+      failed: false,
+    };
+  } catch (error) {
+    console.error('Failed to fetch TV shows:', error);
+    return { shows: [], totalCount: 0, failed: true };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+/** ItemList JSON-LD for the first 20 shows */
+function itemListJsonLd(shows: TvShowItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Popular TV Shows 2026/2027',
+    url: `${SITE_URL}/tv`,
+    numberOfItems: shows.length,
+    itemListElement: shows.slice(0, 20).map((show, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `${SITE_URL}/tv/${show.id}`,
+      name: show.name,
+    })),
   };
+}
+
+interface TvPageProps {
+  searchParams?: { genre?: string | string[] };
+}
+
+/** Server Component: TV Shows Page */
+export default async function TvPage({ searchParams }: TvPageProps) {
+  const rawGenre = Array.isArray(searchParams?.genre)
+    ? searchParams?.genre[0]
+    : searchParams?.genre;
+  const requestedId = Number(rawGenre);
+  const activeGenreId =
+    Number.isFinite(requestedId) && TV_GENRE_NAME_MAP[requestedId]
+      ? requestedId
+      : undefined;
+
+  const { shows, totalCount, failed } = await fetchTvShows(1, activeGenreId);
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-8 animate-fade-in">
-      {/* Dynamic Rich Structured Data — CollectionPage + ItemList + TVSeries + BreadcrumbList */}
-      {tvShows.length > 0 && (
-        <>
-          <JsonLd
-            data={{
-              '@context': 'https://schema.org',
-              '@type': ['CollectionPage', 'ItemList'],
-              name: 'Popular TV Shows & Web Series 2026',
-              url: 'https://www.movieversepro.xyz/tv',
-              numberOfItems: tvShows.length,
-              itemListElement: tvShows.slice(0, 20).map((show, idx) => {
-                const showName = show.name;
-                const firstAirYear = show.firstAirYear || 2024;
-                const itemEntity: Record<string, unknown> = {
-                  '@type': 'TVSeries',
-                  name: showName,
-                  ...(show.posterUrl ? { image: show.posterUrl } : {}),
-                  ...(show.firstAirYear ? { datePublished: String(show.firstAirYear) } : {}),
-                };
-                if (show.vote_average != null && show.vote_average > 0 && show.vote_count != null && show.vote_count > 0) {
-                  itemEntity.aggregateRating = {
-                    '@type': 'AggregateRating',
-                    ratingValue: String(show.vote_average),
-                    bestRating: '10',
-                    ratingCount: show.vote_count,
-                  };
-                }
-                return {
-                  '@type': 'ListItem',
-                  position: idx + 1,
-                  url: `https://www.movieversepro.xyz/tv/${show.slug || show._id}`,
-                  item: itemEntity,
-                };
-              }),
-            }}
-          />
-          <JsonLd
-            data={{
-              '@context': 'https://schema.org',
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                {
-                  '@type': 'ListItem',
-                  position: 1,
-                  name: 'Home',
-                  item: 'https://www.movieversepro.xyz/',
-                },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: 'TV Shows',
-                  item: 'https://www.movieversepro.xyz/tv',
-                },
-              ],
-            }}
-          />
-        </>
-      )}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 space-y-6 sm:space-y-8">
+      {shows.length > 0 && <JsonLd data={itemListJsonLd(shows)} />}
 
-      {/* Page Title */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 dark:border-dark-border pb-4">
+      {/* Title Header */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Tv className="w-7 h-7 sm:w-8 sm:h-8 text-sky-500" /> TV Shows 2026/2027 – Ratings, Cast &amp; Where to Watch
+          <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
+            <span className="text-sky-500">TV Shows</span> 2026/2027 –
+            Ratings, Cast &amp; Where to Watch
           </h1>
         </div>
-
       </div>
 
-      {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}
-      <p className="mt-4 sm:mt-6 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-        Watch TV shows online in HD on MovieVerse Pro. Stream popular series 2026 and HD web series updated daily with top-rated episodes and trending dramas.
+      {/* Editorial intro for SEO and NLP topical relevance */}
+      <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
+        Watch TV shows online in HD on MovieVerse Pro. Stream popular series 2026
+        and HD web series updated daily with top-rated episodes and trending
+        dramas.
+        {totalCount > 0 && (
+          <span className="block mt-2 text-xs text-slate-400">
+            {totalCount.toLocaleString('en-US')} series available in this list.
+          </span>
+        )}
       </p>
 
-      {/* Genre Pills with Left-to-Right Background Sweep Animation */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-3 scrollbar-none">
-        {genres.map((g) => {
-          const isActive = selectedGenre.toLowerCase() === g.toLowerCase();
+      {/* Genre Filter Section - server-rendered links */}
+      <nav
+        aria-label="Filter TV shows by genre"
+        className="flex items-center gap-2.5 overflow-x-auto pb-3 scrollbar-none"
+      >
+        <Link
+          href="/tv"
+          aria-current={!activeGenreId ? 'page' : undefined}
+          className={`relative overflow-hidden px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 transform hover:scale-105 active:scale-95 ${
+            !activeGenreId
+              ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 font-black'
+              : 'bg-white/5 text-slate-300 border border-white/10 hover:border-sky-500/50 hover:shadow-md hover:shadow-sky-500/10'
+          }`}
+        >
+          All Genres
+        </Link>
 
+        {TV_GENRE_ORDER.map((genre) => {
+          const genreId = TV_GENRE_ID_MAP[genre];
+          const isActive = activeGenreId === genreId;
           return (
-            <button
-              key={g}
-              onClick={() => setSelectedGenre(g)}
-              className={`relative overflow-hidden group px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 transform hover:scale-105 active:scale-95 ${
+            <Link
+              key={genreId}
+              href={`/tv?genre=${genreId}`}
+              aria-current={isActive ? 'page' : undefined}
+              className={`relative overflow-hidden px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 transform hover:scale-105 active:scale-95 ${
                 isActive
-                  ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 font-black scale-105'
-                  : 'bg-white dark:bg-dark-card text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-dark-border hover:border-sky-500/50 hover:shadow-md hover:shadow-sky-500/10'
+                  ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 font-black'
+                  : 'bg-white/5 text-slate-300 border border-white/10 hover:border-sky-500/50 hover:shadow-md hover:shadow-sky-500/10'
               }`}
             >
-              {/* Left-to-Right Sky/Indigo Sweep */}
-              {!isActive && (
-                <span className="absolute inset-0 bg-gradient-to-r from-sky-500 via-indigo-500 to-sky-400 opacity-90 -translate-x-full group-hover:translate-x-0 transition-transform duration-400 ease-out" />
-              )}
-
-              {/* Pill Text Content */}
-              <span className={`relative z-10 flex items-center gap-1.5 transition-colors duration-300 ${!isActive ? 'group-hover:text-white font-semibold' : ''}`}>
-                {g === 'all' ? 'All Genres' : g}
-              </span>
-            </button>
+              {TV_GENRE_NAME_MAP[genreId]}
+            </Link>
           );
         })}
-      </div>
+      </nav>
 
-      {/* TV Series Grid with User-Friendly Neon Orbital Spinner */}
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-28 select-none animate-fade-in">
-          <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
-            {/* Outer glowing pulsing ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-sky-500/30 animate-ping opacity-60" />
-            
-            {/* Main fast rotating gradient ring */}
-            <div className="absolute inset-0 rounded-full border-3 sm:border-4 border-t-sky-500 border-r-indigo-500 border-b-transparent border-l-transparent animate-spin duration-700 shadow-lg shadow-sky-500/30" />
-            
-            {/* Inner counter-rotating neon ring */}
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 sm:border-3 border-r-emerald-400 border-b-sky-400 border-t-transparent border-l-transparent animate-spin duration-500" />
-            
-            {/* Center glowing TV Icon */}
-            <div className="absolute flex items-center justify-center text-sky-400 animate-pulse">
-              <Tv className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <section aria-label="TV Shows List">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-            {tvShows.map((show, showIndex) => (
-              <article key={show._id}>
+      {/* TV Series Grid */}
+      <section aria-label="TV Shows List">
+        {shows.length > 0 ? (
+          <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {shows.map((show) => (
+              <li key={show.id} className="group">
                 <Link
-                  href={`/tv/${show.slug || show._id}`}
-                  title={`Watch ${show.name} (${show.firstAirYear || 2024}) TV Series Online HD`}
-                  aria-label={`Watch ${show.name} (${show.firstAirYear || 2024}) TV Series Online HD`}
-                  className="group flex flex-col space-y-3"
+                  href={`/tv/${show.id}`}
+                  className="block h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] transition-colors hover:border-sky-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                 >
-              <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-dark-border shadow-md group-hover:border-sky-500 transition-all duration-300">
-                <img
-                  src={show.posterUrl ? show.posterUrl.replace('/original/', '/w342/') : 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=342&q=80'}
-                  alt={`${show.name} (${show.firstAirYear || 2024}) Official TV Series Poster`}
-                  width={342}
-                  height={513}
-                  loading={showIndex < 6 ? 'eager' : 'lazy'}
-                  fetchPriority={showIndex < 6 ? 'high' : 'low'}
-                  decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                
-                {/* TV Show Badge */}
-                <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-sky-600/90 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-1">
-                  <Tv className="w-2.5 h-2.5" /> TV Series
-                </div>
+                  <div className="relative aspect-[2/3] w-full bg-slate-800">
+                    {show.poster_path ? (
+                      <Image
+                        src={`${TMDB_IMAGE_BASE}${show.poster_path}`}
+                        alt={`${show.name} poster`}
+                        width={342}
+                        height={513}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-full w-full items-center justify-center text-3xl text-slate-500"
+                        aria-hidden="true"
+                      >
+                        📺
+                      </div>
+                    )}
 
-                {/* Rating Badge */}
-                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-1">
-                  <Star className="w-3 h-3 fill-amber-400" /> {show.ratingAverage}
-                </div>
-              </div>
+                    {show.vote_average > 0 && (
+                      <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">
+                        ★ {show.vote_average.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
 
-              <div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-sm line-clamp-1 group-hover:text-sky-500 transition-colors">
-                  {show.name}
-                </h3>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  <span>{show.firstAirYear || 2024}</span>
-                  <span className="flex items-center gap-1 text-[11px]">
-                    <Layers className="w-3 h-3 text-sky-400" /> {show.numberOfSeasons || 1} Season{(show.numberOfSeasons || 1) > 1 ? 's' : ''}
-                  </span>
-                </div>
-              </div>
-            </Link>
-            </article>
-          ))}
-        </div>
+                  <div className="p-2">
+                    <h2 className="text-xs font-bold text-white line-clamp-2">
+                      {show.name}
+                    </h2>
+                    <p className="mt-1 text-[10px] text-slate-400">
+                      {show.first_air_date ? show.first_air_date.slice(0, 4) : '—'}
+                      {show.vote_count > 0
+                        ? ` · ${show.vote_count.toLocaleString('en-US')} votes`
+                        : ''}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="py-20 text-center select-none">
+            <div className="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center mx-auto mb-6">
+              <span className="text-3xl text-slate-400" aria-hidden="true">
+                📺
+              </span>
+            </div>
+            {failed ? (
+              <>
+                <h2 className="text-xl font-black text-slate-200">
+                  Could not load TV shows
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  Something went wrong while fetching the list. Please refresh the
+                  page or try again later.
+                </p>
+                <Link
+                  href="/tv"
+                  className="mt-6 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-sky-500/60 hover:text-white"
+                >
+                  Try again
+                </Link>
+              </>
+            ) : (
+              <>
+                <h2 className="text-xl font-black text-slate-200">
+                  No TV shows found
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  Try adjusting the genre filter or check back later for new
+                  releases.
+                </p>
+                <Link
+                  href="/tv"
+                  className="mt-6 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-slate-200 transition-colors hover:border-sky-500/60 hover:text-white"
+                >
+                  View all genres
+                </Link>
+              </>
+            )}
+          </div>
+        )}
       </section>
-      )}
-
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 pt-6 border-t border-slate-200 dark:border-dark-border">
-          <button
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 flex items-center gap-1"
-          >
-            <ChevronLeft className="w-4 h-4" /> Previous
-          </button>
-
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            Page <strong className="text-sky-400">{currentPage}</strong> of {totalPages}
-          </span>
-
-          <button
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-600/20 disabled:opacity-50 flex items-center gap-1"
-          >
-            Next Page <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {!loading && tvShows.length === 0 && (
-        <div className="text-center py-16 text-slate-500 dark:text-slate-400 text-sm">
-          No TV shows found matching your search criteria.
-        </div>
-      )}
-
-    </main>
+    </div>
   );
 }

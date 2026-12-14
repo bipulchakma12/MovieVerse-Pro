@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/collections' },
-  openGraph: { title, description, url: '/collections', siteName: 'MovieVerse Pro', type: 'website' },
+  openGraph: { title, description, url: '/collections', siteName: 'MovieVerse Pro', type: 'website', images: [{ url: "https://www.movieversepro.xyz/og-default.svg", width: 1200, height: 630, alt: "MovieVerse Pro - Movie Ratings, Cast & Where to Watch" }] },
   twitter: { card: 'summary_large_image', title, description },
 };
 

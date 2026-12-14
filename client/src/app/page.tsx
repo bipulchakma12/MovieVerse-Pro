@@ -85,7 +85,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     releaseYear: 2021,
     runtimeMinutes: 148,
     runtimeOrSeasons: '148min',
-    ratingAverage: 8.2,
     type: 'movie',
     storyline: 'Peter Parker seeks the help of Doctor Strange to make people forget his identity as Spider-Man, leading to dangerous multiverse collisions.',
   },
@@ -99,7 +98,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     releaseYear: 2024,
     runtimeMinutes: 128,
     runtimeOrSeasons: '128min',
-    ratingAverage: 8.0,
     type: 'movie',
     storyline: 'A listless Wade Wilson toils in civilian life until a threat to his universe forces him to team up with an even more reluctant Wolverine.',
   },
@@ -113,7 +111,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     releaseYear: 2024,
     runtimeMinutes: 166,
     runtimeOrSeasons: '166min',
-    ratingAverage: 8.6,
     type: 'movie',
     storyline: 'Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.',
   },
@@ -127,7 +124,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     releaseYear: 2023,
     runtimeMinutes: 180,
     runtimeOrSeasons: '180min',
-    ratingAverage: 8.9,
     type: 'movie',
     storyline: 'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.',
   },
@@ -140,7 +136,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     bannerUrl: 'https://image.tmdb.org/t/p/w1280/suopoADq0k8YZr4dQXcU6p0k3xH.jpg',
     releaseYear: 2011,
     runtimeOrSeasons: '8 Seasons',
-    ratingAverage: 8.4,
     type: 'tv',
     storyline: 'Nine noble families fight for control over the lands of Westeros, while an ancient enemy returns after being dormant for millennia.',
   },
@@ -154,7 +149,6 @@ const INITIAL_HERO_BLOCKBUSTERS: MediaItem[] = [
     releaseYear: 2022,
     runtimeMinutes: 192,
     runtimeOrSeasons: '192min',
-    ratingAverage: 7.8,
     type: 'movie',
     storyline: 'Jake Sully lives with his newfound family on the extrasolar moon Pandora. Once a familiar threat returns, Jake must work with the army of the Na\'vi.',
   }
@@ -509,7 +503,7 @@ export default function Home() {
                     <BadgeCheck className="h-3.5 w-3.5" /> HD 4K
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {currentHero.ratingAverage || 7.9} IMDb
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {currentHero.ratingAverage || 8.0}/10
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">
                     {currentHero.releaseYear || 2026}
@@ -579,8 +573,8 @@ export default function Home() {
                     <div className="flex items-center gap-2">
                       <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">IMDb</p>
-                        <p className="text-sm font-black text-white">{currentHero.ratingAverage || 7.9}/10</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rating</p>
+                        <p className="text-sm font-black text-white">{currentHero.ratingAverage || 8.0}/10</p>
                       </div>
                     </div>
                   </div>

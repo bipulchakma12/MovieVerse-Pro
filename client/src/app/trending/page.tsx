@@ -176,7 +176,7 @@ export default function MoviesPage() {
       </div>
 
       {/* Movie Grid */}
-      <main>
+      <div>
         <section aria-label="Trending Movies List">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-28 select-none animate-fade-in">
@@ -256,7 +256,7 @@ export default function MoviesPage() {
         </div>
       )}
       </section>
-      </main>
+      </div>
 
       {/* Pagination Controls */}
       {totalPages > 1 && (

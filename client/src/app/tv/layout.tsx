@@ -16,6 +16,14 @@ export const metadata: Metadata = {
     siteName: "MovieVerse Pro",
     title: tvTitle,
     description: tvDescription,
+    images: [
+      {
+        url: "https://www.movieversepro.xyz/og-default.svg",
+        width: 1200,
+        height: 630,
+        alt: "MovieVerse Pro - Movie Ratings, Cast & Where to Watch",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",

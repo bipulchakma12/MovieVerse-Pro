@@ -110,13 +110,13 @@ export default function RootLayout({
         {/* Ezoic — Step 2: Site Integration (header scripts; privacy first) */}
         <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
         <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-        <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+        <script async src="https://www.ezojs.com/ezoic/sa.min.js"></script>
         <script
           dangerouslySetInnerHTML={{
             __html: `window.ezstandalone = window.ezstandalone || {}; ezstandalone.cmd = ezstandalone.cmd || [];`,
           }}
         />
-        <script src="//ezoicanalytics.com/analytics.js"></script>
+        <script src="https://ezoicanalytics.com/analytics.js"></script>
 
         {/* Resource Preconnection for High-Speed Image & API Delivery */}
         <link rel="preconnect" href="https://image.tmdb.org" crossOrigin="anonymous" />
