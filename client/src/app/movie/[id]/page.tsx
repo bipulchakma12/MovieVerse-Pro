@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { trimDesc } from '@/lib/seo';
 import { resolveMovieDetail } from '@/utils/mediaDetail';
+import { summarizeProviders } from '@/utils/providerNames';
 import { buildMediaMetadata } from '@/utils/programmaticSeo';
 import MovieDetailClient from './_components/MovieDetailClient';
 
@@ -138,6 +139,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       : [];
 
     const trimmedDescription = trimDesc(movie.storyline || movie.overview || '', 155);
+    const providers = summarizeProviders(movie.watchProviders);
 
     const meta = buildMediaMetadata({
       mediaType: 'movie',
@@ -148,6 +150,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonicalPath,
       cast,
       genres,
+      platforms: providers.platforms,
+      netflixRegions: providers.netflixRegions,
+      hasProviderData: providers.hasProviderData,
+      rating: Number(movie.ratingAverage) || 0,
     });
 
     // Note: JSON-LD data (Movie, BreadcrumbList, FAQPage) is rendered

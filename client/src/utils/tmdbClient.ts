@@ -1,3 +1,9 @@
+import {
+  canonicalProviderName,
+  WATCH_REGION_CODES,
+  type WatchProvidersByRegion,
+} from '@/utils/providerNames';
+
 // Prefer the environment variable when it is configured, otherwise fall back to
 // the project's public TMDB key so every list page keeps working in production.
 export const TMDB_API_KEY =
@@ -7,6 +13,53 @@ export const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
 export const TMDB_IMAGE_ORIGINAL = 'https://image.tmdb.org/t/p/w1280';
 
 const TMDB_TIMEOUT_MS = 10000;
+
+/**
+ * Normalise TMDB's `watch/providers` payload down to the four target markets.
+ * Keeps only what the SEO templates and the Where to Watch section render.
+ */
+function normalizeWatchProviders(raw: any): WatchProvidersByRegion {
+  const results = raw?.results;
+  if (!results) return {};
+
+  const out: WatchProvidersByRegion = {};
+  const bucket = (region: any, key: 'flatrate' | 'free' | 'ads' | 'rent' | 'buy') =>
+    Array.isArray(region?.[key])
+      ? (region[key] as any[])
+          .map((provider) => canonicalProviderName(provider?.provider_name))
+          .filter(Boolean)
+      : [];
+
+  for (const code of WATCH_REGION_CODES) {
+    const region = results[code];
+    if (!region) continue;
+    out[code] = {
+      link: region.link || null,
+      flatrate: bucket(region, 'flatrate'),
+      free: bucket(region, 'free'),
+      ads: bucket(region, 'ads'),
+      rent: bucket(region, 'rent'),
+      buy: bucket(region, 'buy'),
+    };
+  }
+  return out;
+}
+
+/** Compact similar/recommended titles used by the "Similar movies" section. */
+function normalizeSimilar(results: any[], mediaType: 'movie' | 'tv') {
+  return (Array.isArray(results) ? results : [])
+    .slice(0, 8)
+    .map((item: any) => ({
+      id: item?.id,
+      title: mediaType === 'tv' ? item?.name || item?.title : item?.title || item?.name,
+      posterUrl: item?.poster_path ? `${TMDB_IMAGE_BASE}${item.poster_path}` : '',
+      year: Number(String(item?.release_date || item?.first_air_date || '').slice(0, 4)) || null,
+      rating: Math.round((Number(item?.vote_average) || 0) * 10) / 10,
+      mediaType,
+    }))
+    .filter((item: any) => item.id && item.title);
+}
+
 
 /** fetch() with an abort timeout so stalled TMDB connections never hang the UI */
 async function fetchWithTimeout(url: string): Promise<Response> {
@@ -275,7 +328,9 @@ export const fetchTMDBMovieDetail = async (idOrSlug: string) => {
     if (!extractedTmdbId || isNaN(Number(extractedTmdbId))) return null;
     const targetId = extractedTmdbId;
 
-    const res = await fetchWithTimeout(`${TMDB_BASE_URL}/movie/${targetId}?api_key=${TMDB_API_KEY}&append_to_response=videos,credits`);
+    const res = await fetchWithTimeout(
+      `${TMDB_BASE_URL}/movie/${targetId}?api_key=${TMDB_API_KEY}&append_to_response=videos,credits,similar,watch/providers`
+    );
     const data = await res.json();
     if (!data || !data.id) return null;
 
@@ -306,6 +361,9 @@ export const fetchTMDBMovieDetail = async (idOrSlug: string) => {
       productionCompanies: data.production_companies?.map((c: any) => c.name).filter(Boolean) || [],
       genres: data.genres?.map((g: any) => g.name) || ['Action', 'Sci-Fi'],
       credits: data.credits || {},
+      watchProviders: normalizeWatchProviders(data['watch/providers']),
+      similar: normalizeSimilar(data.similar?.results || data.recommendations?.results, 'movie'),
+      hasOfficialTrailer: Boolean(trailer),
     };
   } catch (err) {
     console.error('TMDB Direct Detail Fallback error:', err);
@@ -319,12 +377,14 @@ export const fetchTMDBTvShowDetail = async (idOrSlug: string) => {
     if (!extractedTmdbId || isNaN(Number(extractedTmdbId))) return null;
     const targetId = extractedTmdbId;
 
-    const res = await fetchWithTimeout(`${TMDB_BASE_URL}/tv/${targetId}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos`);
+    const res = await fetchWithTimeout(
+      `${TMDB_BASE_URL}/tv/${targetId}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,similar,watch/providers`
+    );
     const data = await res.json();
     if (!data || !data.id) return null;
 
     const videos = data.videos?.results || [];
-    const trailer = videos.find((v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
+    const trailer = videos.find((v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser' || v.type === 'Clip'));
 
     return {
       _id: data.id.toString(),
@@ -345,6 +405,9 @@ export const fetchTMDBTvShowDetail = async (idOrSlug: string) => {
       country: data.origin_country?.[0] || 'US',
       genres: data.genres?.map((g: any) => g.name) || ['Action', 'Drama'],
       credits: data.credits || {},
+      watchProviders: normalizeWatchProviders(data['watch/providers']),
+      similar: normalizeSimilar(data.similar?.results || data.recommendations?.results, 'tv'),
+      hasOfficialTrailer: Boolean(trailer),
     };
   } catch (err) {
     console.error('TMDB TV Show Detail Fallback error:', err);

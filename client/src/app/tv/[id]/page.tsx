@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { trimDesc } from '@/lib/seo';
 import { resolveTvShowDetail } from '@/utils/mediaDetail';
+import { summarizeProviders } from '@/utils/providerNames';
 import { buildMediaMetadata } from '@/utils/programmaticSeo';
 import TvDetailClient from './_components/TvDetailClient';
 
@@ -136,6 +137,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       : [];
 
     const trimmedDescription = trimDesc(show.storyline || show.overview || '', 155);
+    const providers = summarizeProviders(show.watchProviders);
 
     const meta = buildMediaMetadata({
       mediaType: 'tv',
@@ -146,6 +148,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonicalPath: `/tv/${show.slug || String(id)}`,
       cast,
       genres,
+      platforms: providers.platforms,
+      netflixRegions: providers.netflixRegions,
+      hasProviderData: providers.hasProviderData,
+      rating: Number(show.ratingAverage) || 0,
     });
 
     // Note: JSON-LD data (TVSeries, BreadcrumbList, FAQPage) is rendered

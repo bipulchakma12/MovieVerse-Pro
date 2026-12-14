@@ -9,8 +9,10 @@ import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWa
 import { getLocalReviews, saveLocalReview, ReviewItem } from '@/utils/reviews';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
+import MediaDetailSections from '@/components/MediaDetailSections';
 import { genreCollectionHref, TV_DETAIL_LINKS } from '@/data/collectionLinks';
-import { buildMediaHeading } from '@/utils/programmaticSeo';
+import { buildFaqJsonLd, buildMediaFaqs, buildMediaHeading } from '@/utils/programmaticSeo';
+import { summarizeProviders } from '@/utils/providerNames';
 
 export default function TvShowDetailsPage({
   tvShow,
@@ -137,6 +139,16 @@ export default function TvShowDetailsPage({
       : {}),
     numberOfSeasons: tvShow.numberOfSeasons || 1,
     numberOfEpisodes: Number(tvShow.numberOfEpisodes) || undefined,
+    ...(tvShow.hasOfficialTrailer && tvShow.trailerUrl
+      ? {
+          trailer: {
+            '@type': 'VideoObject',
+            name: `${tvShow.name} official trailer`,
+            embedUrl: tvShow.trailerUrl,
+            thumbnailUrl: tvImage || undefined,
+          },
+        }
+      : {}),
   };
 
   const breadcrumbJsonLd = {
@@ -152,40 +164,30 @@ export default function TvShowDetailsPage({
   const tvCast = Array.isArray(tvShow.credits?.cast)
     ? tvShow.credits.cast.slice(0, 5).map((c: any) => c.name).filter(Boolean)
     : [];
+  const detailCast = Array.isArray(tvShow.credits?.cast)
+    ? tvShow.credits.cast.slice(0, 10).map((c: any) => ({
+        name: c.name,
+        character: c.character || null,
+        profileUrl: c.profile_path ? `https://image.tmdb.org/t/p/w185${c.profile_path}` : null,
+      }))
+    : [];
+  const providerSummary = summarizeProviders(tvShow.watchProviders);
+  const detailFaqs = buildMediaFaqs({
+    mediaType: 'tv',
+    title: tvShow.name,
+    year: tvYear,
+    genres: tvGenres,
+    cast: tvCast,
+    releaseDate: tvShow.firstAirDate || null,
+    numberOfSeasons: totalSeasons,
+    numberOfEpisodes: Number(tvShow.numberOfEpisodes) || 0,
+    platforms: providerSummary.platforms,
+    netflixRegions: providerSummary.netflixRegions,
+    hasProviderData: providerSummary.hasProviderData,
+    rating: tvRatingAvg,
+  });
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Where can I watch ${tvShow.name} online?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Compare official streaming options for ${tvShow.name} in the USA, UK, India and Bangladesh in the Where to Watch section. Availability can change by region.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `How many seasons does ${tvShow.name} have?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${tvShow.name} has ${totalSeasons} season${totalSeasons > 1 ? 's' : ''} and ${tvShow.numberOfEpisodes || 'multiple'} episodes.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Who stars in ${tvShow.name}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text:
-            tvCast.length > 0
-              ? `${tvShow.name} stars ${tvCast.join(', ')}.`
-              : `Cast information for ${tvShow.name} is listed on this page.`,
-        },
-      },
-    ],
-  };
+  const faqJsonLd = buildFaqJsonLd(detailFaqs);
 
   return (
     <div className="pb-20 space-y-12 animate-fade-in">
@@ -344,30 +346,35 @@ export default function TvShowDetailsPage({
         </div>
       </section>
 
-      {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl sm:text-2xl font-black text-white">Frequently asked questions</h2>
+      <MediaDetailSections
+        mediaType="tv"
+        title={tvShow.name}
+        year={tvYear}
+        providers={tvShow.watchProviders}
+        cast={detailCast}
+        trailerUrl={tvShow.trailerUrl}
+        hasOfficialTrailer={Boolean(tvShow.hasOfficialTrailer)}
+        similar={Array.isArray(tvShow.similar) ? tvShow.similar : []}
+      />
+
+      {/* FAQ below mirrors the FAQPage JSON-LD exactly. */}
+      <section
+        aria-labelledby="tv-faq-heading"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <h2 id="tv-faq-heading" className="text-xl sm:text-2xl font-black text-white">
+          Frequently asked questions about {tvShow.name}
+        </h2>
         <div className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#14151c]">
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Where can I watch {tvShow.name} online?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              Use the country tabs above to compare official streaming options. Availability differs by region and can
-              change over time.
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              How many seasons does {tvShow.name} have?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {tvShow.name} has {totalSeasons} season{totalSeasons > 1 ? 's' : ''} and{' '}
-              {tvShow.numberOfEpisodes || 'multiple'} episodes.
-            </p>
-          </details>
+          {detailFaqs.map((faq) => (
+            <details key={faq.q} className="group p-4 sm:p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
+                {faq.q}
+                <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">{faq.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

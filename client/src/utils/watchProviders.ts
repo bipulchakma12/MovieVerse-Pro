@@ -17,6 +17,8 @@
  */
 
 import { TMDB_API_KEY, TMDB_BASE_URL } from '@/utils/tmdbClient';
+import { canonicalProviderName } from '@/utils/providerNames';
+export { canonicalProviderName };
 
 export type WatchCountryCode = 'US' | 'GB' | 'IN' | 'BD';
 export type WatchCountrySlug = 'usa' | 'uk' | 'india' | 'bangladesh';
@@ -190,25 +192,6 @@ interface TmdbWatchProviderResponse {
     string,
     Partial<Record<ProviderBucket, TmdbProviderRow[]>> & { link?: string }
   >;
-}
-
-/** Trimmed provider names so the UI never shows "Amazon Video" and "Prime Video". */
-export function canonicalProviderName(name: string): string {
-  const normalized = (name || '').trim();
-  const aliases: Record<string, string> = {
-    'Amazon Prime Video': 'Prime Video',
-    'Amazon Video': 'Prime Video',
-    'Prime Video with Ads': 'Prime Video',
-    'Disney Plus': 'Disney+',
-    'Apple TV': 'Apple TV+',
-    'Apple TV Store': 'Apple TV',
-    'Sony Liv': 'SonyLIV',
-    'Jio Hotstar': 'JioHotstar',
-    'HBO Max': 'Max',
-    'Paramount Plus': 'Paramount+',
-    'Peacock Premium': 'Peacock',
-  };
-  return aliases[normalized] || normalized;
 }
 
 function providerLogo(logoPath: string | null | undefined): string | null {

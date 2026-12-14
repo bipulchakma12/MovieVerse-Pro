@@ -5,8 +5,10 @@ import { Star, Clock, Calendar, Bookmark, Heart, Play } from 'lucide-react';
 import { isItemInFavorites, toggleItemFavorite, isItemInWatchLater, toggleItemWatchLater } from '@/utils/userLists';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
+import MediaDetailSections from '@/components/MediaDetailSections';
 import { genreCollectionHref } from '@/data/collectionLinks';
-import { buildMediaHeading } from '@/utils/programmaticSeo';
+import { buildFaqJsonLd, buildMediaFaqs, buildMediaHeading } from '@/utils/programmaticSeo';
+import { summarizeProviders } from '@/utils/providerNames';
 
 export default function MovieDetailsPage({
   movie,
@@ -90,6 +92,27 @@ export default function MovieDetailsPage({
   const cast = Array.isArray(credits.cast)
     ? credits.cast.slice(0, 5).map((c: any) => c.name).filter(Boolean)
     : [];
+  const detailCast = Array.isArray(credits.cast)
+    ? credits.cast.slice(0, 10).map((c: any) => ({
+        name: c.name,
+        character: c.character || null,
+        profileUrl: c.profile_path ? `https://image.tmdb.org/t/p/w185${c.profile_path}` : null,
+      }))
+    : [];
+  const providerSummary = summarizeProviders(movie.watchProviders);
+  const detailFaqs = buildMediaFaqs({
+    mediaType: 'movie',
+    title: movie.title,
+    year: movieYear,
+    genres: movieGenres,
+    cast,
+    releaseDate: movie.releaseDate || null,
+    platforms: providerSummary.platforms,
+    netflixRegions: providerSummary.netflixRegions,
+    hasProviderData: providerSummary.hasProviderData,
+    rating: ratingAvg,
+    isUpcoming: /upcoming|post production|planned/i.test(String(movie.status || '')),
+  });
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -122,43 +145,20 @@ export default function MovieDetailsPage({
         }
       : {}),
     ...(movieRuntime > 0 ? { duration: `PT${movieRuntime}M` } : {}),
+    ...(movie.hasOfficialTrailer && movie.trailerUrl
+      ? {
+          trailer: {
+            '@type': 'VideoObject',
+            name: `${movie.title} (${movieYear}) official trailer`,
+            embedUrl: movie.trailerUrl,
+            thumbnailUrl: movieImage || undefined,
+            uploadDate: movie.releaseDate || undefined,
+          },
+        }
+      : {}),
   };
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Where can I watch ${movie.title} online?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Check the Where to Watch section for official streaming, rent and buy options in the USA, UK, India and Bangladesh. Availability can change by region and over time.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `When was ${movie.title} released?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: movie.releaseDate
-            ? `${movie.title} was released on ${movie.releaseDate}.`
-            : `${movie.title} was released in ${movieYear}.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Who stars in ${movie.title}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text:
-            cast.length > 0
-              ? `${movie.title} stars ${cast.join(', ')}.`
-              : `Cast information for ${movie.title} is listed on this page.`,
-        },
-      },
-    ],
-  };
+  const faqJsonLd = buildFaqJsonLd(detailFaqs);
 
   const genreNames = Array.isArray(movie.genres)
     ? movie.genres.map((g: any) => (typeof g === 'string' ? g : g.name))
@@ -340,42 +340,37 @@ export default function MovieDetailsPage({
         </div>
       </section>
 
-      {/* Visible FAQ — mirrors the FAQPage JSON-LD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl sm:text-2xl font-black text-white">Frequently asked questions</h2>
+      <MediaDetailSections
+        mediaType="movie"
+        title={movie.title}
+        year={movieYear}
+        providers={movie.watchProviders}
+        cast={detailCast}
+        director={directors[0] || null}
+        trailerUrl={movie.trailerUrl}
+        hasOfficialTrailer={Boolean(movie.hasOfficialTrailer)}
+        similar={Array.isArray(movie.similar) ? movie.similar : []}
+      />
+
+      {/* H2: Where to Watch · Cast · Trailer · Similar Movies are rendered above.
+          The FAQ below mirrors the FAQPage JSON-LD exactly. */}
+      <section
+        aria-labelledby="movie-faq-heading"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <h2 id="movie-faq-heading" className="text-xl sm:text-2xl font-black text-white">
+          Frequently asked questions about {movie.title}
+        </h2>
         <div className="mt-3 divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#14151c]">
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Where can I watch {movie.title} online?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              Use the country tabs above to compare official streaming, rent and buy options. Availability differs by
-              region and can change over time.
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              When was {movie.title} released?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {movie.releaseDate
-                ? `${movie.title} was released on ${movie.releaseDate}.`
-                : `${movie.title} was released in ${movieYear}.`}
-            </p>
-          </details>
-          <details className="group p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
-              Who stars in {movie.title}?
-              <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">
-              {cast.length > 0
-                ? `${movie.title} stars ${cast.join(', ')}.`
-                : `Cast information for ${movie.title} is listed on this page.`}
-            </p>
-          </details>
+          {detailFaqs.map((faq) => (
+            <details key={faq.q} className="group p-4 sm:p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
+                {faq.q}
+                <span className="text-brand-400 transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <p className="pt-2 text-xs sm:text-sm leading-relaxed text-slate-400">{faq.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
