@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'thriller-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Thriller Movies — Suspense Films to Stream';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Thriller Movies — Watch Thriller Films Online Free | MovieVerse Pro',
-  description: 'Watch thriller movies online free in HD. Stream psychological thrillers, crime suspense and mystery films on MovieVerse Pro.',
-  keywords: ['thriller movies', 'psychological thriller', 'crime movies', 'mystery movies', 'watch thriller movies free', 'suspense films'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function ThrillerMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Thriller Movies"
       categoryHome="genres"

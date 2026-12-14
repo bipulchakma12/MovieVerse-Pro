@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'animated-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Animated Movies for Every Age';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Animated Movies — Watch Animation Films Free | MovieVerse Pro',
-  description: 'Watch animated movies online free in HD. Stream family animation, anime films and adult animation from studios around the world on MovieVerse Pro.',
-  keywords: ['animated movies', 'animation movies', 'watch animated movies free', 'best animated films', 'anime movies', 'cartoon movies'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function AnimatedMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Animated Movies"
       categoryHome="genres"

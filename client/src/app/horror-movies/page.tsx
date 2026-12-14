@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'horror-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Horror Movies — Stream the Scariest Films';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Horror Movies — Watch Scary Films Online Free | MovieVerse Pro',
-  description: 'Watch horror movies online free in HD. Stream supernatural scares, slashers, psychological horror and found footage on MovieVerse Pro.',
-  keywords: ['horror movies', 'scary movies', 'horror films', 'watch horror movies free', 'best horror movies', 'horror streaming', 'scary films online'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function HorrorMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Horror Movies"
       categoryHome="genres"

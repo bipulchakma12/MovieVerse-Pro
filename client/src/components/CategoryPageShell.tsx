@@ -32,6 +32,10 @@ export interface CategoryPageProps {
   heading: string;
   /** Meta description used in intro copy. */
   description: string;
+  /** Clean genre label (e.g. 'Horror Movies') used in body copy. */
+  genreName?: string;
+  /** Optional 90-word SEO block rendered above the poster grid. */
+  intro?: string;
   /** Canonical path (e.g. '/horror-movies'). */
   canonicalPath: string;
   /** Breadcrumb label for this page. */
@@ -58,6 +62,8 @@ export function CategoryPageShell({
   jsonLd,
   heading,
   description,
+  genreName,
+  intro,
   canonicalPath,
   breadcrumbLabel,
   categoryHome,
@@ -148,17 +154,17 @@ export function CategoryPageShell({
             ) : (
               <Globe className="w-4 h-4 text-brand-400" />
             )}
-            About {heading}
+            About {genreName ?? heading}
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            This page collects the most popular titles tagged with {heading.toLowerCase()}
+            This page collects the most popular titles tagged with{' '}
+            {(genreName ?? heading).toLowerCase()}{' '}
             tracked by TMDB, sorted by current popularity. Open any poster for the
             trailer, cast, rating and a free HD stream.
           </p>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            The list refreshes automatically as new titles are added and audience
-            ratings update. Use the genre links on each movie page to explore
-            similar titles.
+            {intro ??
+              `The list refreshes automatically as new titles are added and audience ratings update. Use the genre links on each movie page to explore similar titles.`}
           </p>
         </div>
 

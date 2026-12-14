@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'zombie-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Zombie Movies — The Undead on Screen';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Zombie Movies — Watch Zombie Films Online Free | MovieVerse Pro',
-  description: 'Watch zombie movies online free in HD. Stream outbreak thrillers, survival horror and undead comedies on MovieVerse Pro.',
-  keywords: ['zombie movies', 'zombie films', 'watch zombie movies free', 'best zombie movies', 'undead movies', 'outbreak movies'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function ZombieMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Zombie Movies"
       categoryHome="genres"

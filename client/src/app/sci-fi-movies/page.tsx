@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'sci-fi-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Sci-Fi Movies — Science Fiction Films to Stream';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Sci-Fi Movies — Watch Science Fiction Films Online Free | MovieVerse Pro',
-  description: 'Watch sci-fi movies online free in HD. Stream science fiction, space adventures, cyberpunk and futuristic films on MovieVerse Pro.',
-  keywords: ['sci-fi movies', 'science fiction movies', 'watch sci-fi movies free', 'space movies', 'cyberpunk films', 'futuristic movies'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function SciFiMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Sci-Fi Movies"
       categoryHome="genres"

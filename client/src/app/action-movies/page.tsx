@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'action-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Action Movies — Explosive Films to Stream';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Action Movies — Watch Action Films Online Free | MovieVerse Pro',
-  description: 'Watch action movies online free in HD. Stream superhero blockbusters, martial arts, heists and high-speed thrillers on MovieVerse Pro.',
-  keywords: ['action movies', 'best action movies', 'watch action movies free', 'action films', 'action movie streaming', 'superhero movies'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function ActionMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Action Movies"
       categoryHome="genres"

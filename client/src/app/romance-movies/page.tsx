@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'romance-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Romance Movies — Love Stories to Stream';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Romance Movies — Watch Love Films Online Free | MovieVerse Pro',
-  description: 'Watch romance movies online free in HD. Stream romantic dramas, rom-coms and timeless love stories on MovieVerse Pro.',
-  keywords: ['romance movies', 'romantic movies', 'love movies', 'watch romance movies free', 'romantic films', 'rom-coms'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function RomanceMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Romance Movies"
       categoryHome="genres"

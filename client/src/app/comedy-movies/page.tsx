@@ -8,15 +8,18 @@ import {
 } from '@/utils/categorySeo';
 import { fetchCollectionItems } from '@/utils/collectionData';
 import type { CollectionSource } from '@/data/collections';
+import { getGenreSeo } from '@/utils/genreSeo';
 
 const SLUG = 'comedy-movies';
 const CANONICAL_PATH = `/${SLUG}`;
-const HEADING = 'Comedy Movies — Laugh-Out-Loud Films';
+
+const SEO = getGenreSeo(SLUG)!;
+const HEADING = SEO.heading;
 
 const CONFIG: { title: string; description: string; keywords: string[] } = {
-  title: 'Comedy Movies — Watch Funny Films Online Free | MovieVerse Pro',
-  description: 'Watch comedy movies online free in HD. Stream stand-up-style romps, buddy comedies, sitcoms and feel-good films on MovieVerse Pro.',
-  keywords: ['comedy movies', 'funny movies', 'best comedy films', 'watch comedy movies free', 'comedy streaming', 'romantic comedies'],
+  title: SEO.title,
+  description: SEO.description,
+  keywords: SEO.keywords,
 };
 
 const SOURCE: CollectionSource = {
@@ -70,6 +73,8 @@ export default async function ComedyMoviesPage() {
       jsonLd={jsonLd}
       heading={HEADING}
       description={CONFIG.description}
+      genreName={SEO.genreName}
+      intro={SEO.intro}
       canonicalPath={CANONICAL_PATH}
       breadcrumbLabel="Comedy Movies"
       categoryHome="genres"
