@@ -44,6 +44,7 @@ const LANGUAGE_PAGES: Array<{ path: string; label: string }> = [
 ];
 
 const SPECIAL_PAGES: Array<{ path: string; label: string; changefreq: ChangeFrequency; priority: number }> = [
+  { path: '/top-movies-to-watch-2026', label: 'Top Movies to Watch in 2026', changefreq: 'weekly', priority: 0.9 },
   { path: '/upcoming-movies', label: 'Upcoming Movies', changefreq: 'daily', priority: 0.9 },
   { path: '/upcoming-2027', label: 'Upcoming Movies 2027', changefreq: 'daily', priority: 0.95 },
   { path: '/where-to-watch', label: 'Where to Watch by Country', changefreq: 'daily', priority: 0.9 },
