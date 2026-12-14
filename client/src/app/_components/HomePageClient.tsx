@@ -18,7 +18,6 @@ import {
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
-import EzoicAdSlot from '@/components/EzoicAdSlot';
 import JsonLd from '@/components/JsonLd';
 import { TiltCard } from '@/components/TiltCard';
 import { Reveal } from '@/components/Reveal';
@@ -585,13 +584,12 @@ export default function Home() {
         </section>
       )}
 
-      {/* Ezoic — Step 3: ad placement (header row is Ezoic-managed) */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4">
-        <EzoicAdSlot className="w-full h-24 sm:h-28 rounded-xl bg-slate-100/60 dark:bg-white/[0.03] border border-dashed border-slate-300 dark:border-white/10 flex items-center justify-center" />
-      </div>
-
-      {/* Intro + crawlable hub links (additive: existing hero, grid and features stay) */}
-      <section aria-labelledby="home-intro-heading" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      {/* Intro + crawlable hub links — sits directly under the hero (the old
+          empty Ezoic placeholder block was removed so no blank band shows). */}
+      <section
+        aria-labelledby="home-intro-heading"
+        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8"
+      >
         <div className="relative overflow-hidden rounded-3xl glass-panel p-6 sm:p-8 shadow-card-3d">
           <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-600/15 blur-3xl" />
           <div className="relative z-10 max-w-4xl">
