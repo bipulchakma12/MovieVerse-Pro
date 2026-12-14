@@ -77,6 +77,7 @@ const MAIN_PAGES: Array<{ path: string; label: string; changefreq: ChangeFrequen
   { path: '/trending', label: 'Movies', changefreq: 'daily', priority: 0.9 },
   { path: '/tv', label: 'TV Shows', changefreq: 'daily', priority: 0.9 },
   { path: '/top-imdb', label: 'Top IMDB', changefreq: 'daily', priority: 0.9 },
+  { path: '/whats-on-tv', label: "What's On TV & Streaming", changefreq: 'daily', priority: 0.9 },
   { path: '/collections', label: 'Browse Collections', changefreq: 'weekly', priority: 0.8 },
   ...YEARS.map((year) => ({
     path: `/movies/${year}`,
