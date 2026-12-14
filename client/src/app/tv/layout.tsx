@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const tvTitle = "TV Shows 2026 — Watch Popular Series Online HD | MovieVerse Pro";
+const tvTitle = "Popular TV Shows 2026: Trending Series | MovieVerse Pro";
 const tvDescription =
-  "Stream and discover popular TV shows and trending web series of 2026 in HD on MovieVerse Pro. Updated daily with top-rated episodes, dramas, and viral series.";
+  "Find your next binge-worthy series. Explore the most popular TV shows of 2026, ranked by real ratings and buzz — click a show for cast and where to watch.";
 const tvUrl = "https://www.movieversepro.xyz/tv";
 
 export const metadata: Metadata = {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const trendingTitle = "Trending Movies 2026 — Watch Popular HD Movies Online | MovieVerse Pro";
+const trendingTitle = "Most Popular Movies 2026: Trending Now | MovieVerse Pro";
 const trendingDescription =
-  "Stream and discover the top trending movies of 2026 in HD on MovieVerse Pro. Updated daily with viral box-office hits, popular releases, and top-rated films.";
+  "Looking for what to watch? Browse the most popular movies right now, ranked by real ratings and buzz. See top movies 2026 and click any poster to explore.";
 const trendingUrl = "https://www.movieversepro.xyz/trending";
 
 export const metadata: Metadata = {

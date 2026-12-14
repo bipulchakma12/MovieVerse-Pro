@@ -4,7 +4,26 @@ import React, { useState, useEffect } from 'react';
 import { Film, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MovieItem } from '@/components/MovieCard';
 import { MediaPosterCard } from '@/components/MediaPosterCard';
+import { FaqSection } from '@/components/FaqSection';
 import JsonLd from '@/components/JsonLd';
+
+const TRENDING_FAQS = [
+  {
+    question: 'What are the most popular movies right now?',
+    answer:
+      'This page lists the most popular movies right now, ranked by live audience ratings and current buzz. The order updates automatically as new releases gain attention, so the top spots always reflect what people are watching today.',
+  },
+  {
+    question: 'How often is the most popular movies list updated?',
+    answer:
+      'The list refreshes several times a day from TMDB data. Ratings, vote counts and the ranking itself change as new votes come in, so reloading the page usually shows a fresh order.',
+  },
+  {
+    question: 'Where can I watch these top movies 2026 online?',
+    answer:
+      'Open any poster to see the full movie page, including cast, runtime and where to watch. We list legal streaming, rent and buy options for the USA, UK, India and Bangladesh.',
+  },
+];
 
 export default function MoviesPage() {
   const [movies, setMovies] = useState<MovieItem[]>([]);
@@ -135,7 +154,7 @@ export default function MoviesPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
-            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Trending Movies 2026/2027 – Ratings, Cast &amp; Where to Watch
+            <Film className="w-7 h-7 sm:w-8 sm:h-8 text-rose-500 fill-rose-500/20" /> Most Popular Movies 2026 — Trending Now, Ratings &amp; Where to Watch
           </h1>
         </div>
 
@@ -143,7 +162,7 @@ export default function MoviesPage() {
 
       {/* Editorial intro for SEO and NLP topical relevance — visible, non-breaking */}
       <p className="mt-4 sm:mt-6 text-sm sm:text-base text-slate-300 dark:text-slate-400 max-w-2xl">
-        Discover the top trending movies 2026 in HD on MovieVerse Pro. Our collection of popular HD movies is updated daily with the latest viral hits and box-office sensations.
+        Discover the top trending movies 2026 in HD on MovieVerse Pro. Our collection of popular HD movies is updated daily with the latest viral hits and box-office sensations. If you are wondering what to watch tonight, this most popular movies list ranks every title by real audience ratings and current buzz, so the biggest releases always appear first. Filter by genre, then open any poster for cast, trailers, runtime and where to watch online.
       </p>
 
       {/* Genre Pills with Left-to-Right Background Sweep Animation */}
@@ -253,6 +272,12 @@ export default function MoviesPage() {
           No movies found matching your search criteria.
         </div>
       )}
+
+      <FaqSection
+        id="trending-faq"
+        heading="Most popular movies — frequently asked questions"
+        items={TRENDING_FAQS}
+      />
 
     </div>
   );

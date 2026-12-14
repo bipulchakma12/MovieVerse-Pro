@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const title = "Top IMDb Movies — Highest Rated Films | MovieVerse Pro";
+const title = "Top IMDb Movies 2026: Highest Rated Films | MovieVerse Pro";
 const description =
-  "Explore the highest rated movies on IMDb, ranked and ready to stream in HD on MovieVerse Pro. Discover top-scoring blockbusters and classics.";
+  "See the highest rated movies ever, ranked by IMDb-style ratings with 1,000+ votes. Browse the Top IMDb list and click any film to watch online in HD today.";
 
 export const metadata: Metadata = {
   title,

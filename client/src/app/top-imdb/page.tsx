@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
+import { FaqSection } from '@/components/FaqSection';
 import { MediaPosterCard } from '@/components/MediaPosterCard';
 import { MOVIE_GENRE_MAP, TMDB_API_KEY, TMDB_BASE_URL } from '@/utils/tmdbClient';
 
@@ -49,6 +50,24 @@ const GENRE_LABELS: Record<string, string> = {
   romance: 'Romance',
   mystery: 'Mystery',
 };
+
+const TOP_IMDB_FAQS = [
+  {
+    question: 'What does the Top IMDb list mean?',
+    answer:
+      'It ranks movies by average audience rating on the familiar 10-point scale. Only titles with at least 1,000 votes are included, which filters out obscure films with inflated scores.',
+  },
+  {
+    question: 'How are the top IMDb movies ranked?',
+    answer:
+      'Films are sorted by vote average from highest to lowest, with a minimum vote threshold for credibility. The list refreshes regularly, so ratings and positions change as new votes arrive.',
+  },
+  {
+    question: 'Are these the highest rated movies of all time?',
+    answer:
+      'Largely, yes. The list covers the highest rated movies ever by audience score, from modern blockbusters to classics. Use the genre filter to see the top-rated films in each category.',
+  },
+];
 
 /** Server Component: Top IMDb Movies Page */
 export const revalidate = 3600;
@@ -166,7 +185,7 @@ export default async function TopImdbPage({ searchParams }: TopImdbPageProps) {
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
             <span className="text-rose-500" aria-hidden="true">★</span>
-            <span>Top IMDb Movies — Highest Rated Films</span>
+            <span>Top IMDb Movies — Highest Rated Films of All Time</span>
           </h1>
         </div>
 
@@ -209,9 +228,15 @@ export default async function TopImdbPage({ searchParams }: TopImdbPageProps) {
 
       {/* Editorial intro for SEO and topical relevance */}
       <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
-        The Top IMDb Movies list on MovieVerse Pro ranks films by average rating
-        among titles with at least 1,000 votes, so only widely rated movies make
-        the cut. Use the genre filter to browse the highest rated {activeLabel === 'All Genres' ? 'movies' : `${activeLabel} movies`} and open any title for its cast, release date, and where to watch.
+        The Top IMDb Movies list on MovieVerse Pro is ranked by average rating
+        among movies with at least 1,000 votes, so only widely-rated films
+        appear. Refreshed regularly from TMDB data, it reflects the
+        highest-rated streaming movies available online. Use the genre filter to
+        browse the highest rated{' '}
+        {activeLabel === 'All Genres' ? 'movies' : `${activeLabel} movies`} of
+        all time, then open any title for cast, release date and where to
+        watch. Every entry links to full ratings, trailers and streaming
+        options, making it easy to find top movies 2026 and timeless classics.
         {totalCount > 0 && (
           <span className="block mt-2 text-xs text-slate-400">
             {totalCount.toLocaleString('en-US')} rated movies match this filter.
@@ -292,6 +317,12 @@ export default async function TopImdbPage({ searchParams }: TopImdbPageProps) {
           </div>
         )}
       </section>
+
+      <FaqSection
+        id="top-imdb-faq"
+        heading="Top IMDb movies — frequently asked questions"
+        items={TOP_IMDB_FAQS}
+      />
     </div>
   );
 }

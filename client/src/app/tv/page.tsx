@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { MediaPosterCard } from '@/components/MediaPosterCard';
+import { FaqSection } from '@/components/FaqSection';
 import { TMDB_API_KEY, TMDB_BASE_URL } from '@/utils/tmdbClient';
 
 const SITE_URL = 'https://www.movieversepro.xyz';
@@ -44,6 +45,24 @@ const TV_GENRE_NAME_MAP: Record<number, string> = {
 };
 
 const TV_GENRE_ORDER = ['action', 'drama', 'comedy', 'sci-fi', 'animation', 'crime', 'mystery'];
+
+const TV_FAQS = [
+  {
+    question: 'What are the most popular TV shows in 2026?',
+    answer:
+      'This list shows the most popular TV shows of 2026, ranked by audience ratings and current demand. It mixes returning hits with brand-new series, so you can see what everyone is streaming right now.',
+  },
+  {
+    question: 'How are these TV shows ranked?',
+    answer:
+      'Shows are ordered using TMDB ratings, vote counts and recent popularity. Titles with strong engagement move up the list, while older or less-watched series drop down.',
+  },
+  {
+    question: 'Can I watch these popular series online in HD?',
+    answer:
+      'Yes. Open any show to view seasons, episode counts, cast and the platforms streaming it. We point you to legal HD options in your region rather than hosting episodes ourselves.',
+  },
+];
 
 /** Server Component: TV Shows Page */
 export const revalidate = 3600;
@@ -165,8 +184,8 @@ export default async function TvPage({ searchParams }: TvPageProps) {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-white flex items-center gap-2.5">
-            <span className="text-sky-500">TV Shows</span> 2026/2027 –
-            Ratings, Cast &amp; Where to Watch
+            <span className="text-sky-500">Popular TV Shows</span> 2026 —
+            Trending Series, Cast &amp; Where to Watch
           </h1>
         </div>
       </div>
@@ -175,7 +194,10 @@ export default async function TvPage({ searchParams }: TvPageProps) {
       <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
         Watch TV shows online in HD on MovieVerse Pro. Stream popular series 2026
         and HD web series updated daily with top-rated episodes and trending
-        dramas.
+        dramas. This popular TV shows list ranks every series by audience ratings
+        and current demand, making it easier to decide what to watch next. Filter
+        by genre, then open any show for seasons, cast and where to watch. From
+        global hits to new releases, the best TV shows of 2026 are one click away.
         {totalCount > 0 && (
           <span className="block mt-2 text-xs text-slate-400">
             {totalCount.toLocaleString('en-US')} series available in this list.
@@ -294,6 +316,12 @@ export default async function TvPage({ searchParams }: TvPageProps) {
           </div>
         )}
       </section>
+
+      <FaqSection
+        id="tv-faq"
+        heading="Popular TV shows — frequently asked questions"
+        items={TV_FAQS}
+      />
     </div>
   );
 }
